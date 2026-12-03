@@ -9,7 +9,7 @@ import path from "node:path";
 
 const outDir = process.argv[2] ?? mkdtempSync(path.join(os.tmpdir(), "vincibot-smoke-"));
 const client = new Client({ name: "smoke", version: "0.0.0" });
-await client.connect(new StdioClientTransport({ command: process.execPath, args: ["dist/index.js"], stderr: "inherit" }));
+await client.connect(new StdioClientTransport({ command: process.execPath, args: ["dist/index.js"], env: process.env as Record<string, string>, stderr: "inherit" }));
 
 type Result = { content: Array<{ type: string; text?: string; data?: string }>; isError?: boolean };
 async function call(name: string, args: Record<string, unknown> = {}): Promise<Result> {
@@ -118,7 +118,7 @@ try {
   // the catalog is read while `laps` exists, and new variables must still work.
   await client.close();
   const fresh = new Client({ name: "smoke-fresh", version: "0.0.0" });
-  await fresh.connect(new StdioClientTransport({ command: process.execPath, args: ["dist/index.js"], stderr: "inherit" }));
+  await fresh.connect(new StdioClientTransport({ command: process.execPath, args: ["dist/index.js"], env: process.env as Record<string, string>, stderr: "inherit" }));
   try {
     const call2 = async (name: string, args: Record<string, unknown> = {}) => {
       const r = (await fresh.callTool({ name, arguments: args })) as Result;

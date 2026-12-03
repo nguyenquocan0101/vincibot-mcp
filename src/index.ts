@@ -10,7 +10,7 @@ import { ScriptError, type Script } from "./script.js";
 import { VinciSession } from "./session.js";
 import { robotAction } from "./robot.js";
 
-const INSTRUCTIONS = `Controls the VinciBot block editor at vinci.matatastudio.com in a browser window on the user's machine.
+const INSTRUCTIONS = `Controls the VinciBot block editor at vinci.matatastudio.com inside the browser the user already has open (it never launches its own). If a tool reports that no browser is reachable, relay the steps it gives to the user.
 Workflow: call list_blocks (no args) for the block index, list_blocks with a category for argument details, then write programs with add_script or set_project, and read them back with get_project.
 A script is an array of blocks run top to bottom; a block is {"op": "<opcode>", "args": {...}}. Value args take a literal or a reporter block object; statement args (SUBSTACK, SUBSTACK2) take a nested array of blocks. Missing args use defaults.
 Robot programs start with a hat block such as matatacarEvents_whenRobotStart.
@@ -46,8 +46,12 @@ const resolvePath = (p: string) => path.resolve(process.cwd(), p);
 
 server.registerTool(
   "status",
-  { description: "Open the editor if needed and report its state: ready, device, project title, script count, robot connection.", inputSchema: {} },
-  () => run(async () => json(await session.call("status"))),
+  {
+    description:
+      "Attach to the user's open browser (Chrome/Edge with remote debugging allowed), open the Vinci editor tab if needed, and report its state: browser, ready, device, project title, script count, robot connection. Errors explain what the user must do when no browser can be reached.",
+    inputSchema: {},
+  },
+  () => run(async () => json({ ...(await session.call<object>("status")), browser: session.attachedTo })),
 );
 
 server.registerTool(

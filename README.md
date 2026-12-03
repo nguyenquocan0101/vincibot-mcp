@@ -2,17 +2,24 @@
 
 An MCP server that lets Claude (Claude Code / Claude Desktop) program the **VinciBot** robot on [vinci.matatastudio.com](https://vinci.matatastudio.com/). It can read and build block programs, save and open `.sb3` files, connect to the robot and upload programs to it.
 
-The server opens the Vinci editor in its own Chrome window (Playwright) and drives the site's block editor. It needs no private API and does not touch the robot's firmware.
+The server attaches to the browser **you already have open** (Chrome or Edge), works in its Vinci tab (opening one if needed) and drives the site's block editor. It never launches a browser of its own, so it uses the sign-in and devices you already have. It needs no private API and does not touch the robot's firmware.
 
 ## Install
 
 ```powershell
 npm install
-npx playwright install chromium
 npm run build
 ```
 
-The server prefers an installed Google Chrome, whose Bluetooth/USB device chooser is the most reliable. Without Chrome it falls back to Playwright's Chromium.
+## Allow the connection (once per browser)
+
+Requires **Chrome 144+** (or a recent Edge).
+
+1. In your browser open `chrome://inspect/#remote-debugging` (Edge: `edge://inspect/#remote-debugging`).
+2. Turn on **Allow remote debugging for this browser instance**.
+3. The first time the server attaches, the browser asks whether to allow it: click **Allow**.
+
+The server finds the browser through the `DevToolsActivePort` file that the browser writes into its profile folder (Chrome, Chrome Beta/Canary, Edge, Brave, Cốc Cốc, Chromium), then tries port 9222. If nothing is reachable, every tool returns a message that says so and tells you which case it is: no browser open, or a browser open with remote debugging still off.
 
 ## Register with Claude
 
@@ -32,18 +39,16 @@ claude mcp add vincibot -- node <path-to>/vincibot-mcp/dist/index.js
 }
 ```
 
-Run the server from only **one** client at a time: two browser windows cannot share the same profile directory.
-
 ## First run
 
-- The first tool call opens a Chrome window showing the Vinci editor. Sign in there if needed. The profile is kept in `%LOCALAPPDATA%\vincibot-mcp\profile`, so the sign-in persists.
+- The first tool call attaches to your browser and uses its Vinci tab, or opens a new tab at the editor. Stopping the server only detaches: your browser and tabs stay open.
 - `connect_robot` clicks the site's connect button. **You pick the robot** in the device chooser that appears under the address bar. The browser requires a person to make this choice.
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
-| `status` | Opens the editor if needed; reports editor and robot state |
+| `status` | Attaches to your browser, opens the editor tab if needed; reports browser, editor and robot state |
 | `screenshot` | Screenshot of the editor window |
 | `list_blocks` | No arguments: every block, grouped by category. With `category`/`opcode`: argument details |
 | `get_project` | Reads the open program (variables + scripts with ids) |
@@ -76,8 +81,8 @@ An invalid script (unknown opcode, invalid menu value, block in the wrong place.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `VINCI_PROFILE_DIR` | `%LOCALAPPDATA%\vincibot-mcp\profile` | Browser profile directory |
-| `VINCI_CDP_URL` | — | Attach to your own Chrome instead of launching one, e.g. `http://127.0.0.1:9222` when Chrome runs with `--remote-debugging-port=9222 --user-data-dir=<separate dir>` |
+| `VINCI_CDP_URL` | — | Use this one DevTools endpoint instead of auto-discovery, e.g. `http://127.0.0.1:9222` |
+| `VINCI_BROWSER_DATA_DIRS` | — | Browser profile folders to search for `DevToolsActivePort` (separated by `;` on Windows, `:` elsewhere), for non-standard installs |
 | `VINCI_URL` | `https://vinci.matatastudio.com/` | Editor address |
 
 ## Status
@@ -88,7 +93,7 @@ Verified against the live site: reading and writing blocks, the `.sb3` save/open
 
 ```powershell
 npm test          # unit tests for script <-> block conversion
-npm run smoke     # end-to-end check against the live site over MCP stdio
+npm run smoke     # end-to-end check against the live site over MCP stdio (needs a reachable browser, see above)
 npm run fixtures  # re-capture the block catalog from the live site into test/fixtures
 ```
 

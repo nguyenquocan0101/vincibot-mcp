@@ -1,32 +1,28 @@
-import { chromium, type BrowserContext, type Page } from "playwright";
-import os from "node:os";
-import path from "node:path";
+import { chromium, type Browser, type Page } from "playwright";
+import { candidateEndpoints, runningBrowsers, type Endpoint } from "./browser-discovery.js";
 import { installHelper } from "./page-helper.js";
 
 export const VINCI_URL = process.env.VINCI_URL ?? "https://vinci.matatastudio.com/";
 
 const READY_TIMEOUT_MS = 45_000;
+/** Chrome asks the user to "Allow" each new remote-debugging client; leave time to click it. */
+const CONNECT_TIMEOUT_MS = 60_000;
 
-function defaultProfileDir(): string {
-  const base = process.env.LOCALAPPDATA ?? path.join(os.homedir(), ".cache");
-  return path.join(base, "vincibot-mcp", "profile");
-}
+const ENABLE_STEPS =
+  "In that browser open chrome://inspect/#remote-debugging and turn on \"Allow remote debugging for this browser instance\" (Chrome 144 or newer; Edge: edge://inspect/#remote-debugging), then try again and click Allow if the browser asks.";
 
 /**
- * Owns the browser that shows the Vinci editor. Launches lazily on first use and
- * relaunches if the user closed the window. Two modes:
- * - default: Playwright persistent Chromium (headed) with its own profile dir, so
- *   sign-in and device permissions survive restarts;
- * - VINCI_CDP_URL: attach to the user's own Chrome started with
- *   --remote-debugging-port, for when the device chooser must come from real Chrome.
+ * Attaches to a browser the user already has open (never launches one) and works in
+ * its Vinci tab, opening one if needed. Set VINCI_CDP_URL to pin a specific endpoint.
  */
 export class VinciSession {
-  private context: BrowserContext | null = null;
+  private browser: Browser | null = null;
   private page: Page | null = null;
   private starting: Promise<Page> | null = null;
+  private browserName = "";
 
   async getPage(): Promise<Page> {
-    if (this.page && !this.page.isClosed()) {
+    if (this.page && !this.page.isClosed() && this.browser?.isConnected()) {
       await this.ensureHelper(this.page);
       return this.page;
     }
@@ -36,6 +32,11 @@ export class VinciSession {
       });
     }
     return this.starting;
+  }
+
+  /** Which browser we are attached to, for status output. */
+  get attachedTo(): string | null {
+    return this.browser?.isConnected() ? `${this.browserName} ${this.browser.version()}` : null;
   }
 
   /** Call a method of the in-page `window.__vinci` helper. */
@@ -51,26 +52,29 @@ export class VinciSession {
     ) as Promise<T>;
   }
 
+  /** Drop our connection. The user's browser and tabs stay open: we only detach. */
   async close(): Promise<void> {
-    const ctx = this.context;
-    this.context = null;
     this.page = null;
-    if (ctx && !process.env.VINCI_CDP_URL) await ctx.close().catch(() => {});
+    this.browser = null;
   }
 
   private async start(): Promise<Page> {
-    const context = await this.openContext();
-    this.context = context;
-    context.on("close", () => {
-      if (this.context === context) {
-        this.context = null;
+    const { browser, name } = await this.attach();
+    this.browser = browser;
+    this.browserName = name;
+    browser.on("disconnected", () => {
+      if (this.browser === browser) {
+        this.browser = null;
         this.page = null;
       }
     });
 
-    let page = context.pages().find((p) => p.url().startsWith(VINCI_URL));
+    const pages = browser.contexts().flatMap((c) => c.pages());
+    let page = pages.find((p) => p.url().startsWith(VINCI_URL));
     if (!page) {
-      page = context.pages().find((p) => p.url() === "about:blank") ?? (await context.newPage());
+      const context = browser.contexts()[0];
+      if (!context) throw new Error(`Attached to ${name} but it has no open window. Open a browser window and try again.`);
+      page = await context.newPage();
       await page.goto(VINCI_URL, { waitUntil: "domcontentloaded" });
     }
     page.on("close", () => {
@@ -81,24 +85,30 @@ export class VinciSession {
     return page;
   }
 
-  private async openContext(): Promise<BrowserContext> {
-    const cdp = process.env.VINCI_CDP_URL;
-    if (cdp) {
-      const browser = await chromium.connectOverCDP(cdp);
-      return browser.contexts()[0] ?? (await browser.newContext());
+  private async attach(): Promise<{ browser: Browser; name: string }> {
+    const pinned = process.env.VINCI_CDP_URL;
+    const endpoints: Endpoint[] = pinned ? [{ browser: "Browser", url: pinned }] : await candidateEndpoints();
+    const failures: string[] = [];
+    for (const ep of endpoints) {
+      try {
+        const browser = await chromium.connectOverCDP(ep.url, { timeout: CONNECT_TIMEOUT_MS });
+        return { browser, name: ep.browser };
+      } catch (err) {
+        failures.push(`${ep.browser} (${ep.url}): ${(err as Error).message.split("\n")[0]}`);
+      }
     }
-    const options = {
-      headless: false,
-      viewport: null,
-      args: ["--enable-experimental-web-platform-features"],
-    };
-    const profileDir = process.env.VINCI_PROFILE_DIR ?? defaultProfileDir();
-    try {
-      // Prefer the installed Google Chrome: its Bluetooth/Serial device chooser is the real one.
-      return await chromium.launchPersistentContext(profileDir, { ...options, channel: "chrome" });
-    } catch {
-      return await chromium.launchPersistentContext(profileDir, options);
+
+    if (pinned) throw new Error(`Could not connect to VINCI_CDP_URL=${pinned}: ${failures.join("; ")}`);
+    const running = await runningBrowsers();
+    const chromiumBased = running.filter((b) => b !== "Firefox");
+    if (chromiumBased.length === 0) {
+      throw new Error(
+        running.includes("Firefox")
+          ? "Only Firefox is open; the VinciBot editor needs Chrome or Edge (Web Bluetooth). Open Chrome, then: " + ENABLE_STEPS
+          : "No browser is open. Ask the user to open Chrome (or Edge). Then: " + ENABLE_STEPS,
+      );
     }
+    throw new Error(`${chromiumBased.join(", ")} is open but does not accept connections yet. ${ENABLE_STEPS}`);
   }
 
   /** Wait until the editor is usable and the helper is installed; recover once from the site's crash screen. */
