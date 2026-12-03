@@ -1,0 +1,33 @@
+{
+  "name": "vincibot-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets Claude write, save and upload VinciBot block programs on vinci.matatastudio.com",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "smoke": "tsx scripts/smoke.ts",
+    "fixtures": "tsx scripts/dump-fixtures.ts"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright": "^1.65.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "bin": {
+    "vincibot-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ]
+}
