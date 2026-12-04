@@ -1,4 +1,18 @@
-# vincibot-mcp
+<p align="center">
+  <img src="docs/assets/logo.svg" width="128" height="128" alt="vincibot-mcp logo">
+</p>
+
+<h1 align="center">vincibot-mcp</h1>
+
+<p align="center">
+  Let Claude write, check, save and upload <b>VinciBot</b> block programs, right in the browser you already have open.
+</p>
+
+<p align="center">
+  <img src="docs/assets/demo.gif" width="880" alt="Demo: Claude builds a VinciBot program through MCP tool calls">
+  <br>
+  <sub>Real MCP tool calls against the live editor. <a href="docs/assets/demo.mp4">Watch the full video (MP4, 43 s)</a></sub>
+</p>
 
 An MCP server that lets Claude (Claude Code / Claude Desktop) program the **VinciBot** robot on [vinci.matatastudio.com](https://vinci.matatastudio.com/). It can read and build block programs, save and open `.sb3` files, connect to the robot and upload programs to it.
 
@@ -77,6 +91,10 @@ A script is an array of blocks run top to bottom. Each block is `{ "op": "<opcod
 
 An invalid script (unknown opcode, invalid menu value, block in the wrong place...) is rejected **before** the editor is touched. The error points at the exact location, for example `script[0].args.DIRECTION: "up" is not one of [forward, backward]`.
 
+What the editor looks like after the demo's two calls (`set_project` with a square-driving script, then `add_script` with an obstacle handler). Every menu and input is filled in:
+
+<p align="center"><img src="docs/assets/editor.png" width="880" alt="Two scripts written by Claude in the Vinci editor"></p>
+
 ## Environment variables
 
 | Variable | Default | Meaning |
@@ -95,6 +113,7 @@ Verified against the live site: reading and writing blocks, the `.sb3` save/open
 npm test          # unit tests for script <-> block conversion
 npm run smoke     # end-to-end check against the live site over MCP stdio (needs a reachable browser, see above)
 npm run fixtures  # re-capture the block catalog from the live site into test/fixtures
+npm run demo      # re-record docs/assets/demo.mp4, demo.gif and editor.png (uses a throwaway headless Chrome profile; needs ffmpeg)
 ```
 
 Everything that touches the site's internals (Redux store, Scratch VM, ScratchBlocks) lives in `src/page-helper.ts`. If a site update breaks the server, start there.

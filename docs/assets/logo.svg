@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">vincibot-mcp logo</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4C6FFF"/>
+      <stop offset="1" stop-color="#8A3FFC"/>
+    </linearGradient>
+    <linearGradient id="block" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD84D"/>
+      <stop offset="1" stop-color="#FFB020"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <!-- antenna -->
+  <line x1="128" y1="44" x2="128" y2="70" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="128" cy="40" r="10" fill="#FFD84D"/>
+  <!-- robot head -->
+  <rect x="58" y="70" width="140" height="96" rx="30" fill="#fff"/>
+  <rect x="74" y="88" width="108" height="56" rx="20" fill="#1B1F3B"/>
+  <circle cx="106" cy="116" r="11" fill="#5CF2C4"/>
+  <circle cx="150" cy="116" r="11" fill="#5CF2C4"/>
+  <!-- code block with puzzle notch -->
+  <path d="M52 182 h40 l8 8 h24 l8 -8 h72 a10 10 0 0 1 10 10 v28 a10 10 0 0 1 -10 10 H52 a10 10 0 0 1 -10 -10 v-28 a10 10 0 0 1 10 -10 z" fill="url(#block)"/>
+  <path d="M84 196 l-12 10 l12 10 M116 196 l12 10 l-12 10" fill="none" stroke="#1B1F3B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="140" y="202" width="50" height="9" rx="4.5" fill="#1B1F3B" opacity=".55"/>
+</svg>
