@@ -1,0 +1,549 @@
+{
+  "source": "Track-and-Field-5---Obstacle-Relay-Race.mc",
+  "variables": [
+    "red color detects",
+    "yellow color detects",
+    "green color detects"
+  ],
+  "scripts": [
+    [
+      {
+        "op": "procedures_definition",
+        "args": {
+          "PROCCODE": "yellow color detected"
+        }
+      },
+      {
+        "op": "control_if_else",
+        "args": {
+          "CONDITION": {
+            "op": "matatacarSensors_recognizeColor",
+            "args": {
+              "COLOR_TYPE": "yellow"
+            }
+          },
+          "SUBSTACK": [
+            {
+              "op": "data_changevariableby",
+              "args": {
+                "VARIABLE": "yellow color detects",
+                "VALUE": 1
+              }
+            }
+          ],
+          "SUBSTACK2": [
+            {
+              "op": "data_setvariableto",
+              "args": {
+                "VARIABLE": "yellow color detects",
+                "VALUE": "0"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "op": "matatacarEvents_whenButtonPressed",
+        "args": {
+          "BUTTON_KEY": "triangle"
+        }
+      },
+      {
+        "op": "data_setvariableto",
+        "args": {
+          "VARIABLE": "yellow color detects",
+          "VALUE": "0"
+        }
+      },
+      {
+        "op": "data_setvariableto",
+        "args": {
+          "VARIABLE": "green color detects",
+          "VALUE": "0"
+        }
+      },
+      {
+        "op": "control_forever",
+        "args": {
+          "SUBSTACK": [
+            {
+              "op": "procedures_call",
+              "args": {
+                "PROCCODE": "Line following"
+              }
+            },
+            {
+              "op": "procedures_call",
+              "args": {
+                "PROCCODE": "green color detected"
+              }
+            },
+            {
+              "op": "procedures_call",
+              "args": {
+                "PROCCODE": "yellow color detected"
+              }
+            },
+            {
+              "op": "control_if",
+              "args": {
+                "CONDITION": {
+                  "op": "operator_gt",
+                  "args": {
+                    "OPERAND1": {
+                      "op": "data_variable",
+                      "args": {
+                        "VARIABLE": "green color detects"
+                      }
+                    },
+                    "OPERAND2": "8"
+                  }
+                },
+                "SUBSTACK": [
+                  {
+                    "op": "matatacarLight_rgbLedAllSet",
+                    "args": {
+                      "COLOR": "#17a50d"
+                    }
+                  },
+                  {
+                    "op": "matatacarMotor_motionStopMotor",
+                    "args": {
+                      "WHEEL": "L+R"
+                    }
+                  },
+                  {
+                    "op": "control_wait",
+                    "args": {
+                      "DURATION": 1
+                    }
+                  },
+                  {
+                    "op": "matatacarMotion_movePosition",
+                    "args": {
+                      "DIRECTION": "forward",
+                      "VALUE": 5,
+                      "POS_UNIT": "cm"
+                    }
+                  },
+                  {
+                    "op": "procedures_call",
+                    "args": {
+                      "PROCCODE": "Line following"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "op": "control_if",
+              "args": {
+                "CONDITION": {
+                  "op": "operator_gt",
+                  "args": {
+                    "OPERAND1": {
+                      "op": "data_variable",
+                      "args": {
+                        "VARIABLE": "yellow color detects"
+                      }
+                    },
+                    "OPERAND2": "8"
+                  }
+                },
+                "SUBSTACK": [
+                  {
+                    "op": "matatacarLight_rgbLedAllSet",
+                    "args": {
+                      "COLOR": "#fff714"
+                    }
+                  },
+                  {
+                    "op": "matatacarMotor_motionStopMotor",
+                    "args": {
+                      "WHEEL": "L+R"
+                    }
+                  },
+                  {
+                    "op": "matatacarSensors_sendIRMessage",
+                    "args": {
+                      "MESSAGE_INDEX": "1"
+                    }
+                  },
+                  {
+                    "op": "control_stop",
+                    "args": {
+                      "STOP_OPTION": "all"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "op": "procedures_definition",
+        "args": {
+          "PROCCODE": "Line following"
+        }
+      },
+      {
+        "op": "control_if_else",
+        "args": {
+          "CONDITION": {
+            "op": "operator_and",
+            "args": {
+              "OPERAND1": {
+                "op": "matatacarSensors_isSensorOnline",
+                "args": {
+                  "REFLECTED_LIGHT": "2",
+                  "DETECTED": "1"
+                }
+              },
+              "OPERAND2": {
+                "op": "matatacarSensors_isSensorOnline",
+                "args": {
+                  "REFLECTED_LIGHT": "4",
+                  "DETECTED": "1"
+                }
+              }
+            }
+          },
+          "SUBSTACK": [
+            {
+              "op": "matatacarMotor_motionSetMotorSpeed",
+              "args": {
+                "WHEEL": "L",
+                "SPEED": -80
+              }
+            },
+            {
+              "op": "matatacarMotor_motionSetMotorSpeed",
+              "args": {
+                "WHEEL": "R",
+                "SPEED": 80
+              }
+            }
+          ],
+          "SUBSTACK2": [
+            {
+              "op": "control_if_else",
+              "args": {
+                "CONDITION": {
+                  "op": "operator_and",
+                  "args": {
+                    "OPERAND1": {
+                      "op": "matatacarSensors_isSensorOnline",
+                      "args": {
+                        "REFLECTED_LIGHT": "2",
+                        "DETECTED": "0"
+                      }
+                    },
+                    "OPERAND2": {
+                      "op": "matatacarSensors_isSensorOnline",
+                      "args": {
+                        "REFLECTED_LIGHT": "4",
+                        "DETECTED": "1"
+                      }
+                    }
+                  }
+                },
+                "SUBSTACK": [
+                  {
+                    "op": "matatacarMotor_motionSetMotorSpeed",
+                    "args": {
+                      "WHEEL": "L",
+                      "SPEED": -30
+                    }
+                  },
+                  {
+                    "op": "matatacarMotor_motionSetMotorSpeed",
+                    "args": {
+                      "WHEEL": "R",
+                      "SPEED": 70
+                    }
+                  }
+                ],
+                "SUBSTACK2": [
+                  {
+                    "op": "control_if",
+                    "args": {
+                      "CONDITION": {
+                        "op": "operator_and",
+                        "args": {
+                          "OPERAND1": {
+                            "op": "matatacarSensors_isSensorOnline",
+                            "args": {
+                              "REFLECTED_LIGHT": "2",
+                              "DETECTED": "1"
+                            }
+                          },
+                          "OPERAND2": {
+                            "op": "matatacarSensors_isSensorOnline",
+                            "args": {
+                              "REFLECTED_LIGHT": "4",
+                              "DETECTED": "0"
+                            }
+                          }
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "matatacarMotor_motionSetMotorSpeed",
+                          "args": {
+                            "WHEEL": "L",
+                            "SPEED": -70
+                          }
+                        },
+                        {
+                          "op": "matatacarMotor_motionSetMotorSpeed",
+                          "args": {
+                            "WHEEL": "R",
+                            "SPEED": 30
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "op": "matatacarEvents_whenMessageReceived",
+        "args": {
+          "MESSAGE_INDEX": "1"
+        }
+      },
+      {
+        "op": "data_setvariableto",
+        "args": {
+          "VARIABLE": "red color detects",
+          "VALUE": "0"
+        }
+      },
+      {
+        "op": "control_forever",
+        "args": {
+          "SUBSTACK": [
+            {
+              "op": "procedures_call",
+              "args": {
+                "PROCCODE": "Line following"
+              }
+            },
+            {
+              "op": "procedures_call",
+              "args": {
+                "PROCCODE": "avoid the obstale"
+              }
+            },
+            {
+              "op": "procedures_call",
+              "args": {
+                "PROCCODE": "red color detected"
+              }
+            },
+            {
+              "op": "control_if",
+              "args": {
+                "CONDITION": {
+                  "op": "operator_gt",
+                  "args": {
+                    "OPERAND1": {
+                      "op": "data_variable",
+                      "args": {
+                        "VARIABLE": "red color detects"
+                      }
+                    },
+                    "OPERAND2": "8"
+                  }
+                },
+                "SUBSTACK": [
+                  {
+                    "op": "matatacarLight_rgbLedAllSet",
+                    "args": {
+                      "COLOR": "#d43131"
+                    }
+                  },
+                  {
+                    "op": "matatacarMotor_motionStopMotor",
+                    "args": {
+                      "WHEEL": "L+R"
+                    }
+                  },
+                  {
+                    "op": "control_stop",
+                    "args": {
+                      "STOP_OPTION": "all"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "op": "procedures_definition",
+        "args": {
+          "PROCCODE": "avoid the obstale"
+        }
+      },
+      {
+        "op": "control_if",
+        "args": {
+          "CONDITION": {
+            "op": "matatacarSensors_isObstaclesAhead",
+            "args": {
+              "COMPARE": "<",
+              "VALUE": 10
+            }
+          },
+          "SUBSTACK": [
+            {
+              "op": "matatacarMotion_moveAngle",
+              "args": {
+                "DIRECTION": "left",
+                "VALUE": 90,
+                "ANGLE_UNIT": "degrees"
+              }
+            },
+            {
+              "op": "matatacarMotion_movePosition",
+              "args": {
+                "DIRECTION": "forward",
+                "VALUE": 12,
+                "POS_UNIT": "cm"
+              }
+            },
+            {
+              "op": "matatacarMotion_moveAngle",
+              "args": {
+                "DIRECTION": "right",
+                "VALUE": 90,
+                "ANGLE_UNIT": "degrees"
+              }
+            },
+            {
+              "op": "matatacarMotion_movePosition",
+              "args": {
+                "DIRECTION": "forward",
+                "VALUE": 20,
+                "POS_UNIT": "cm"
+              }
+            },
+            {
+              "op": "matatacarMotion_moveAngle",
+              "args": {
+                "DIRECTION": "right",
+                "VALUE": 90,
+                "ANGLE_UNIT": "degrees"
+              }
+            },
+            {
+              "op": "matatacarMotion_movePosition",
+              "args": {
+                "DIRECTION": "forward",
+                "VALUE": 12,
+                "POS_UNIT": "cm"
+              }
+            },
+            {
+              "op": "matatacarMotion_moveAngle",
+              "args": {
+                "DIRECTION": "left",
+                "VALUE": 90,
+                "ANGLE_UNIT": "degrees"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "op": "procedures_definition",
+        "args": {
+          "PROCCODE": "green color detected"
+        }
+      },
+      {
+        "op": "control_if_else",
+        "args": {
+          "CONDITION": {
+            "op": "matatacarSensors_recognizeColor",
+            "args": {
+              "COLOR_TYPE": "green"
+            }
+          },
+          "SUBSTACK": [
+            {
+              "op": "data_changevariableby",
+              "args": {
+                "VARIABLE": "green color detects",
+                "VALUE": 1
+              }
+            }
+          ],
+          "SUBSTACK2": [
+            {
+              "op": "data_setvariableto",
+              "args": {
+                "VARIABLE": "green color detects",
+                "VALUE": "0"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "op": "procedures_definition",
+        "args": {
+          "PROCCODE": "red color detected"
+        }
+      },
+      {
+        "op": "control_if_else",
+        "args": {
+          "CONDITION": {
+            "op": "matatacarSensors_recognizeColor",
+            "args": {
+              "COLOR_TYPE": "red"
+            }
+          },
+          "SUBSTACK": [
+            {
+              "op": "data_changevariableby",
+              "args": {
+                "VARIABLE": "red color detects",
+                "VALUE": 1
+              }
+            }
+          ],
+          "SUBSTACK2": [
+            {
+              "op": "data_setvariableto",
+              "args": {
+                "VARIABLE": "red color detects",
+                "VALUE": "0"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

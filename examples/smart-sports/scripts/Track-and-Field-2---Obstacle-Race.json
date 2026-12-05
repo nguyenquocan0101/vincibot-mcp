@@ -1,0 +1,233 @@
+{
+  "source": "Track-and-Field-2---Obstacle-Race.mc",
+  "variables": [
+    "red color detects",
+    "yellow color detects",
+    "green color detects"
+  ],
+  "scripts": [
+    [
+      {
+        "op": "matatacarEvents_whenButtonPressed",
+        "args": {
+          "BUTTON_KEY": "triangle"
+        }
+      },
+      {
+        "op": "control_forever",
+        "args": {
+          "SUBSTACK": [
+            {
+              "op": "procedures_call",
+              "args": {
+                "PROCCODE": "avoid the obstacle"
+              }
+            },
+            {
+              "op": "control_if_else",
+              "args": {
+                "CONDITION": {
+                  "op": "operator_and",
+                  "args": {
+                    "OPERAND1": {
+                      "op": "matatacarSensors_isSensorOnline",
+                      "args": {
+                        "REFLECTED_LIGHT": "1",
+                        "DETECTED": "1"
+                      }
+                    },
+                    "OPERAND2": {
+                      "op": "matatacarSensors_isSensorOnline",
+                      "args": {
+                        "REFLECTED_LIGHT": "5",
+                        "DETECTED": "1"
+                      }
+                    }
+                  }
+                },
+                "SUBSTACK": [
+                  {
+                    "op": "matatacarMotor_motionSetMotorSpeed",
+                    "args": {
+                      "WHEEL": "L",
+                      "SPEED": -80
+                    }
+                  },
+                  {
+                    "op": "matatacarMotor_motionSetMotorSpeed",
+                    "args": {
+                      "WHEEL": "R",
+                      "SPEED": 80
+                    }
+                  }
+                ],
+                "SUBSTACK2": [
+                  {
+                    "op": "control_if_else",
+                    "args": {
+                      "CONDITION": {
+                        "op": "operator_and",
+                        "args": {
+                          "OPERAND1": {
+                            "op": "matatacarSensors_isSensorOnline",
+                            "args": {
+                              "REFLECTED_LIGHT": "1",
+                              "DETECTED": "0"
+                            }
+                          },
+                          "OPERAND2": {
+                            "op": "matatacarSensors_isSensorOnline",
+                            "args": {
+                              "REFLECTED_LIGHT": "5",
+                              "DETECTED": "1"
+                            }
+                          }
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "matatacarMotor_motionSetMotorSpeed",
+                          "args": {
+                            "WHEEL": "L",
+                            "SPEED": -30
+                          }
+                        },
+                        {
+                          "op": "matatacarMotor_motionSetMotorSpeed",
+                          "args": {
+                            "WHEEL": "R",
+                            "SPEED": 70
+                          }
+                        }
+                      ],
+                      "SUBSTACK2": [
+                        {
+                          "op": "control_if",
+                          "args": {
+                            "CONDITION": {
+                              "op": "operator_and",
+                              "args": {
+                                "OPERAND1": {
+                                  "op": "matatacarSensors_isSensorOnline",
+                                  "args": {
+                                    "REFLECTED_LIGHT": "1",
+                                    "DETECTED": "1"
+                                  }
+                                },
+                                "OPERAND2": {
+                                  "op": "matatacarSensors_isSensorOnline",
+                                  "args": {
+                                    "REFLECTED_LIGHT": "5",
+                                    "DETECTED": "0"
+                                  }
+                                }
+                              }
+                            },
+                            "SUBSTACK": [
+                              {
+                                "op": "matatacarMotor_motionSetMotorSpeed",
+                                "args": {
+                                  "WHEEL": "L",
+                                  "SPEED": -70
+                                }
+                              },
+                              {
+                                "op": "matatacarMotor_motionSetMotorSpeed",
+                                "args": {
+                                  "WHEEL": "R",
+                                  "SPEED": 30
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "op": "procedures_definition",
+        "args": {
+          "PROCCODE": "avoid the obstacle"
+        }
+      },
+      {
+        "op": "control_if",
+        "args": {
+          "CONDITION": {
+            "op": "matatacarSensors_isObstaclesAhead",
+            "args": {
+              "COMPARE": "<",
+              "VALUE": 10
+            }
+          },
+          "SUBSTACK": [
+            {
+              "op": "matatacarMotion_moveAngle",
+              "args": {
+                "DIRECTION": "right",
+                "VALUE": 90,
+                "ANGLE_UNIT": "degrees"
+              }
+            },
+            {
+              "op": "matatacarMotion_movePosition",
+              "args": {
+                "DIRECTION": "forward",
+                "VALUE": 12,
+                "POS_UNIT": "cm"
+              }
+            },
+            {
+              "op": "matatacarMotion_moveAngle",
+              "args": {
+                "DIRECTION": "left",
+                "VALUE": 90,
+                "ANGLE_UNIT": "degrees"
+              }
+            },
+            {
+              "op": "matatacarMotion_movePosition",
+              "args": {
+                "DIRECTION": "forward",
+                "VALUE": 20,
+                "POS_UNIT": "cm"
+              }
+            },
+            {
+              "op": "matatacarMotion_moveAngle",
+              "args": {
+                "DIRECTION": "left",
+                "VALUE": 90,
+                "ANGLE_UNIT": "degrees"
+              }
+            },
+            {
+              "op": "matatacarMotion_movePosition",
+              "args": {
+                "DIRECTION": "forward",
+                "VALUE": 12,
+                "POS_UNIT": "cm"
+              }
+            },
+            {
+              "op": "matatacarMotion_moveAngle",
+              "args": {
+                "DIRECTION": "right",
+                "VALUE": 90,
+                "ANGLE_UNIT": "degrees"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

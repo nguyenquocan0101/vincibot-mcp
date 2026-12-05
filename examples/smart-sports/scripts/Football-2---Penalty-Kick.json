@@ -1,0 +1,121 @@
+{
+  "source": "Football-2---Penalty-Kick.mc",
+  "variables": [],
+  "scripts": [
+    [
+      {
+        "op": "matatacarEvents_whenButtonPressed",
+        "args": {
+          "BUTTON_KEY": "triangle"
+        }
+      },
+      {
+        "op": "matatacarLight_displayShowImage",
+        "args": {
+          "PANEL": "00000000000000000001110000111000001111100111110000111110011111000011101001110100001000100100010000011100001110000000000000000000"
+        }
+      },
+      {
+        "op": "matatacarMotion_movePosition",
+        "args": {
+          "DIRECTION": "forward",
+          "VALUE": 20,
+          "POS_UNIT": "cm"
+        }
+      },
+      {
+        "op": "matatacarMotion_moveAngle",
+        "args": {
+          "DIRECTION": "right",
+          "VALUE": 90,
+          "ANGLE_UNIT": "degrees"
+        }
+      },
+      {
+        "op": "matatacarMotion_movePosition",
+        "args": {
+          "DIRECTION": "forward",
+          "VALUE": 1,
+          "POS_UNIT": "cm"
+        }
+      },
+      {
+        "op": "control_forever",
+        "args": {
+          "SUBSTACK": [
+            {
+              "op": "control_if",
+              "args": {
+                "CONDITION": {
+                  "op": "irc_isIrButtonPressed",
+                  "args": {
+                    "BUTTON_KEY": "play"
+                  }
+                },
+                "SUBSTACK": [
+                  {
+                    "op": "legoMotor_legoMotorRun",
+                    "args": {
+                      "ROTATE": "clockwise",
+                      "SPEED": 80
+                    }
+                  },
+                  {
+                    "op": "control_wait",
+                    "args": {
+                      "DURATION": 0.5
+                    }
+                  },
+                  {
+                    "op": "legoMotor_legoMotorRun",
+                    "args": {
+                      "ROTATE": "counterclockwise",
+                      "SPEED": 0
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "op": "matatacarEvents_whenButtonPressed",
+        "args": {
+          "BUTTON_KEY": "triangle"
+        }
+      },
+      {
+        "op": "matatacarLight_displayShowImage",
+        "args": {
+          "PANEL": "00000000000000000001110000111000001111100111110000111110011111000011101001110100001000100100010000011100001110000000000000000000"
+        }
+      },
+      {
+        "op": "control_forever",
+        "args": {
+          "SUBSTACK": [
+            {
+              "op": "matatacarMotion_movePosition",
+              "args": {
+                "DIRECTION": "forward",
+                "VALUE": 20,
+                "POS_UNIT": "cm"
+              }
+            },
+            {
+              "op": "matatacarMotion_movePosition",
+              "args": {
+                "DIRECTION": "backward",
+                "VALUE": 20,
+                "POS_UNIT": "cm"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

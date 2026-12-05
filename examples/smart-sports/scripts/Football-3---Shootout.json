@@ -1,0 +1,176 @@
+{
+  "source": "Football-3---Shootout.mc",
+  "variables": [],
+  "scripts": [
+    [
+      {
+        "op": "matatacarEvents_whenRobotStart"
+      },
+      {
+        "op": "matatacarSound_say",
+        "args": {
+          "MESSAGE": "hello"
+        }
+      },
+      {
+        "op": "control_forever",
+        "args": {
+          "SUBSTACK": [
+            {
+              "op": "control_if_else",
+              "args": {
+                "CONDITION": {
+                  "op": "irc_isIrButtonPressed",
+                  "args": {
+                    "BUTTON_KEY": "forward"
+                  }
+                },
+                "SUBSTACK": [
+                  {
+                    "op": "matatacarMotion_startMoving",
+                    "args": {
+                      "SPEED": 70,
+                      "DIRECTION": "forward"
+                    }
+                  }
+                ],
+                "SUBSTACK2": [
+                  {
+                    "op": "control_if_else",
+                    "args": {
+                      "SUBSTACK2": [
+                        {
+                          "op": "control_if_else",
+                          "args": {
+                            "CONDITION": {
+                              "op": "irc_isIrButtonPressed",
+                              "args": {
+                                "BUTTON_KEY": "left"
+                              }
+                            },
+                            "SUBSTACK": [
+                              {
+                                "op": "matatacarMotion_startMoving2",
+                                "args": {
+                                  "SPEED": 30,
+                                  "DIRECTION": "left"
+                                }
+                              }
+                            ],
+                            "SUBSTACK2": [
+                              {
+                                "op": "control_if_else",
+                                "args": {
+                                  "CONDITION": {
+                                    "op": "irc_isIrButtonPressed",
+                                    "args": {
+                                      "BUTTON_KEY": "right"
+                                    }
+                                  },
+                                  "SUBSTACK": [
+                                    {
+                                      "op": "matatacarMotion_startMoving2",
+                                      "args": {
+                                        "SPEED": 30,
+                                        "DIRECTION": "right"
+                                      }
+                                    }
+                                  ],
+                                  "SUBSTACK2": [
+                                    {
+                                      "op": "control_if_else",
+                                      "args": {
+                                        "CONDITION": {
+                                          "op": "irc_isIrButtonPressed",
+                                          "args": {
+                                            "BUTTON_KEY": "play"
+                                          }
+                                        },
+                                        "SUBSTACK": [
+                                          {
+                                            "op": "legoMotor_legoMotorRun",
+                                            "args": {
+                                              "SPEED": 90,
+                                              "ROTATE": "clockwise"
+                                            }
+                                          },
+                                          {
+                                            "op": "control_wait",
+                                            "args": {
+                                              "DURATION": 0.1
+                                            }
+                                          },
+                                          {
+                                            "op": "legoMotor_legoMotorRun",
+                                            "args": {
+                                              "SPEED": 0,
+                                              "ROTATE": "clockwise"
+                                            }
+                                          },
+                                          {
+                                            "op": "control_wait",
+                                            "args": {
+                                              "DURATION": 0.5
+                                            }
+                                          },
+                                          {
+                                            "op": "legoMotor_legoMotorRun",
+                                            "args": {
+                                              "SPEED": 70,
+                                              "ROTATE": "counterclockwise"
+                                            }
+                                          },
+                                          {
+                                            "op": "control_wait",
+                                            "args": {
+                                              "DURATION": 0.1
+                                            }
+                                          },
+                                          {
+                                            "op": "legoMotor_legoMotorRun",
+                                            "args": {
+                                              "SPEED": 0,
+                                              "ROTATE": "counterclockwise"
+                                            }
+                                          }
+                                        ],
+                                        "SUBSTACK2": [
+                                          {
+                                            "op": "matatacarMotion_motionStopMoving"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      "CONDITION": {
+                        "op": "irc_isIrButtonPressed",
+                        "args": {
+                          "BUTTON_KEY": "backward"
+                        }
+                      },
+                      "SUBSTACK": [
+                        {
+                          "op": "matatacarMotion_startMoving",
+                          "args": {
+                            "SPEED": 70,
+                            "DIRECTION": "backward"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}
