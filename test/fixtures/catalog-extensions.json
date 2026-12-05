@@ -1,0 +1,3067 @@
+{
+  "categories": [
+    {
+      "id": "irc",
+      "name": "IR Remote"
+    },
+    {
+      "id": "legoMotor",
+      "name": "MOTOR"
+    },
+    {
+      "id": "dcMotor",
+      "name": "DC MOTOR"
+    },
+    {
+      "id": "servo",
+      "name": "SERVO"
+    },
+    {
+      "id": "teachableMachine",
+      "name": "My AI"
+    },
+    {
+      "id": "iot",
+      "name": "IoT"
+    },
+    {
+      "id": "temperatureHumiditySensor",
+      "name": "DHT11 Sensor"
+    },
+    {
+      "id": "rotaryAngleSensor",
+      "name": "Rotary Angle Sensor"
+    },
+    {
+      "id": "joystick",
+      "name": "Joystick"
+    },
+    {
+      "id": "ledStrip",
+      "name": "LED Strip"
+    },
+    {
+      "id": "servo360",
+      "name": "360° SERVO"
+    },
+    {
+      "id": "pins",
+      "name": "Pins"
+    },
+    {
+      "id": "gamepad",
+      "name": "Bluetooth Controller"
+    },
+    {
+      "id": "ports",
+      "name": "Multi-Port Connection Module"
+    },
+    {
+      "id": "vision",
+      "name": "Vision"
+    },
+    {
+      "id": "board",
+      "name": "EB for 2025 MWRC"
+    },
+    {
+      "id": "board2026",
+      "name": "EB for 2026 MWRC"
+    },
+    {
+      "id": "tm2scratch",
+      "name": "tm2scratch"
+    }
+  ],
+  "blocks": [
+    {
+      "opcode": "irc_whenIrButtonPressed",
+      "category": "IR Remote",
+      "shape": "hat",
+      "terminal": false,
+      "text": "when ir control [BUTTON_KEY] key pressed",
+      "args": {
+        "BUTTON_KEY": {
+          "kind": "input",
+          "shadowType": "irc_menu_buttonKey",
+          "shadowField": "buttonKey",
+          "default": "volume",
+          "options": [
+            [
+              "volume",
+              "volume"
+            ],
+            [
+              "mode",
+              "mode"
+            ],
+            [
+              "speed",
+              "speed"
+            ],
+            [
+              "forward",
+              "forward"
+            ],
+            [
+              "backward",
+              "backward"
+            ],
+            [
+              "left",
+              "left"
+            ],
+            [
+              "right",
+              "right"
+            ],
+            [
+              "play",
+              "play"
+            ],
+            [
+              "dance",
+              "dance"
+            ],
+            [
+              "light",
+              "led"
+            ],
+            [
+              "music",
+              "music"
+            ],
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "3",
+              "3"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "irc_isIrButtonPressed",
+      "category": "IR Remote",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "is ir control [BUTTON_KEY] key pressed",
+      "args": {
+        "BUTTON_KEY": {
+          "kind": "input",
+          "shadowType": "irc_menu_buttonKey",
+          "shadowField": "buttonKey",
+          "default": "volume",
+          "options": [
+            [
+              "volume",
+              "volume"
+            ],
+            [
+              "mode",
+              "mode"
+            ],
+            [
+              "speed",
+              "speed"
+            ],
+            [
+              "forward",
+              "forward"
+            ],
+            [
+              "backward",
+              "backward"
+            ],
+            [
+              "left",
+              "left"
+            ],
+            [
+              "right",
+              "right"
+            ],
+            [
+              "play",
+              "play"
+            ],
+            [
+              "dance",
+              "dance"
+            ],
+            [
+              "light",
+              "led"
+            ],
+            [
+              "music",
+              "music"
+            ],
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "3",
+              "3"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "legoMotor_legoMotorRun",
+      "category": "MOTOR",
+      "shape": "command",
+      "terminal": false,
+      "text": "set motor run [ROTATE] with [SPEED]% speed",
+      "args": {
+        "ROTATE": {
+          "kind": "input",
+          "shadowType": "legoMotor_menu_motionRotate",
+          "shadowField": "motionRotate",
+          "default": "clockwise",
+          "options": [
+            [
+              "clockwise",
+              "clockwise"
+            ],
+            [
+              "counterclockwise",
+              "counterclockwise"
+            ]
+          ]
+        },
+        "SPEED": {
+          "kind": "input",
+          "shadowType": "math_0to100_number",
+          "shadowField": "NUM",
+          "default": "100"
+        }
+      }
+    },
+    {
+      "opcode": "dcMotor_dcMotorRun",
+      "category": "DC MOTOR",
+      "shape": "command",
+      "terminal": false,
+      "text": "set motor run [ROTATE] with [SPEED]% speed",
+      "args": {
+        "ROTATE": {
+          "kind": "input",
+          "shadowType": "dcMotor_menu_motionRotate",
+          "shadowField": "motionRotate",
+          "default": "clockwise",
+          "options": [
+            [
+              "clockwise",
+              "clockwise"
+            ],
+            [
+              "counterclockwise",
+              "counterclockwise"
+            ]
+          ]
+        },
+        "SPEED": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "100"
+        }
+      }
+    },
+    {
+      "opcode": "servo_servoRun",
+      "category": "SERVO",
+      "shape": "command",
+      "terminal": false,
+      "text": "set servo [NUM] angle to [ANGLE]",
+      "args": {
+        "NUM": {
+          "kind": "input",
+          "shadowType": "servo_menu_servoNum",
+          "shadowField": "servoNum",
+          "default": "1",
+          "options": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ]
+          ]
+        },
+        "ANGLE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0"
+        }
+      }
+    },
+    {
+      "opcode": "teachableMachine_loadAiModel",
+      "category": "My AI",
+      "shape": "command",
+      "terminal": false,
+      "text": "load model [AI_MODEL] and perform prediction once",
+      "args": {
+        "AI_MODEL": {
+          "kind": "input",
+          "shadowType": "aiModel",
+          "shadowField": "AI_MODEL",
+          "default": " ",
+          "options": [
+            [
+              "pitch",
+              "PITCH"
+            ],
+            [
+              "pan left/right",
+              "PAN"
+            ]
+          ],
+          "dynamic": true
+        }
+      }
+    },
+    {
+      "opcode": "teachableMachine_getTofRecognitionResult",
+      "category": "My AI",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "Model [AI_SELECT]: Result of Current prediction",
+      "args": {
+        "AI_SELECT": {
+          "kind": "input",
+          "shadowType": "aiSelect",
+          "shadowField": "AI_SELECT",
+          "default": " ",
+          "options": [
+            [
+              "pitch",
+              "PITCH"
+            ],
+            [
+              "pan left/right",
+              "PAN"
+            ]
+          ],
+          "dynamic": true
+        }
+      }
+    },
+    {
+      "opcode": "teachableMachine_getTofRecognitionConfidence",
+      "category": "My AI",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "Model [AI_RESULT]: Confidence of Current [TOF_RECOGNITION_RESULT]",
+      "args": {
+        "AI_RESULT": {
+          "kind": "input",
+          "shadowType": "aiResult",
+          "shadowField": "AI_RESULT",
+          "default": " ",
+          "options": [
+            [
+              "pitch",
+              "PITCH"
+            ],
+            [
+              "pan left/right",
+              "PAN"
+            ]
+          ],
+          "dynamic": true
+        },
+        "TOF_RECOGNITION_RESULT": {
+          "kind": "input",
+          "shadowType": "teachableMachine_menu_tofRecognitionResult",
+          "shadowField": "tofRecognitionResult",
+          "default": "",
+          "options": [
+            [
+              "",
+              ""
+            ]
+          ],
+          "dynamic": true
+        }
+      }
+    },
+    {
+      "opcode": "teachableMachine_isTofAIRecognition",
+      "category": "My AI",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "Model [AI_COMPARE]: Is prediction result [TOF_RECOGNITION_RESULT]?",
+      "args": {
+        "AI_COMPARE": {
+          "kind": "input",
+          "shadowType": "aiCompare",
+          "shadowField": "AI_COMPARE",
+          "default": " ",
+          "options": [
+            [
+              "pitch",
+              "PITCH"
+            ],
+            [
+              "pan left/right",
+              "PAN"
+            ]
+          ],
+          "dynamic": true
+        },
+        "TOF_RECOGNITION_RESULT": {
+          "kind": "input",
+          "shadowType": "teachableMachine_menu_tofRecognitionCompare",
+          "shadowField": "tofRecognitionCompare",
+          "default": "",
+          "options": [
+            [
+              "",
+              ""
+            ]
+          ],
+          "dynamic": true
+        }
+      }
+    },
+    {
+      "opcode": "iot_setWifiInfo",
+      "category": "IoT",
+      "shape": "command",
+      "terminal": false,
+      "text": "connect to Wi-Fi(2.4G) [WIFI_SSID] password [WIFI_PWD]",
+      "args": {
+        "WIFI_SSID": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "ssid"
+        },
+        "WIFI_PWD": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "password"
+        }
+      }
+    },
+    {
+      "opcode": "iot_isWiFiConnected",
+      "category": "IoT",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "network connected",
+      "args": {}
+    },
+    {
+      "opcode": "iot_networkDisconnect",
+      "category": "IoT",
+      "shape": "command",
+      "terminal": false,
+      "text": "disconnect from Wi-Fi",
+      "args": {}
+    },
+    {
+      "opcode": "iot_airQuality",
+      "category": "IoT",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "air quality [IOT_AREA] [AIR_LIST]",
+      "args": {
+        "IOT_AREA": {
+          "kind": "input",
+          "shadowType": "iotArea",
+          "shadowField": "IOT_AREA",
+          "default": "location",
+          "options": [
+            [
+              "pitch",
+              "PITCH"
+            ],
+            [
+              "pan left/right",
+              "PAN"
+            ]
+          ],
+          "dynamic": true
+        },
+        "AIR_LIST": {
+          "kind": "input",
+          "shadowType": "iot_menu_airMenuList",
+          "shadowField": "airMenuList",
+          "default": "aqi",
+          "options": [
+            [
+              "AQI",
+              "aqi"
+            ],
+            [
+              "PM2.5",
+              "pm25"
+            ],
+            [
+              "PM10",
+              "pm10"
+            ],
+            [
+              "CO",
+              "co"
+            ],
+            [
+              "SO₂",
+              "so2"
+            ],
+            [
+              "NO₂",
+              "no2"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "iot_weatherNow",
+      "category": "IoT",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "[IOT_AREA] [WEATHER_NOW_LIST]",
+      "args": {
+        "IOT_AREA": {
+          "kind": "input",
+          "shadowType": "iotArea",
+          "shadowField": "IOT_AREA",
+          "default": "location",
+          "options": [
+            [
+              "pitch",
+              "PITCH"
+            ],
+            [
+              "pan left/right",
+              "PAN"
+            ]
+          ],
+          "dynamic": true
+        },
+        "WEATHER_NOW_LIST": {
+          "kind": "input",
+          "shadowType": "iot_menu_weatherNowMenu",
+          "shadowField": "weatherNowMenu",
+          "default": "high_c",
+          "options": [
+            [
+              "highest temperature(°C)",
+              "high_c"
+            ],
+            [
+              "lowest temperature(°C)",
+              "low_c"
+            ],
+            [
+              "highest temperature(°F)",
+              "high_f"
+            ],
+            [
+              "lowest temperature(°F)",
+              "low_f"
+            ],
+            [
+              "weather",
+              "weather"
+            ],
+            [
+              "humidity",
+              "humidity"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "iot_weatherSun",
+      "category": "IoT",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "[IOT_AREA] [WEATHER_SUN_LIST] [TIME_LIST]",
+      "args": {
+        "IOT_AREA": {
+          "kind": "input",
+          "shadowType": "iotArea",
+          "shadowField": "IOT_AREA",
+          "default": "location",
+          "options": [
+            [
+              "pitch",
+              "PITCH"
+            ],
+            [
+              "pan left/right",
+              "PAN"
+            ]
+          ],
+          "dynamic": true
+        },
+        "WEATHER_SUN_LIST": {
+          "kind": "input",
+          "shadowType": "iot_menu_weatherSunMenu",
+          "shadowField": "weatherSunMenu",
+          "default": "sunrise",
+          "options": [
+            [
+              "sunrise",
+              "sunrise"
+            ],
+            [
+              "sunset",
+              "sunset"
+            ]
+          ]
+        },
+        "TIME_LIST": {
+          "kind": "input",
+          "shadowType": "iot_menu_timeMenu",
+          "shadowField": "timeMenu",
+          "default": "time",
+          "options": [
+            [
+              "time",
+              "time"
+            ],
+            [
+              "hour",
+              "hour"
+            ],
+            [
+              "minute",
+              "minute"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "iot_addMqttByName",
+      "category": "IoT",
+      "shape": "command",
+      "terminal": false,
+      "text": "join a topic named [TOPIC_NAME]",
+      "args": {
+        "TOPIC_NAME": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "mesh1"
+        }
+      }
+    },
+    {
+      "opcode": "iot_sendMqttMsgByName",
+      "category": "IoT",
+      "shape": "command",
+      "terminal": false,
+      "text": "broadcast [MESSAGE] on topic [TOPIC_NAME]",
+      "args": {
+        "MESSAGE": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "message"
+        },
+        "TOPIC_NAME": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "mesh1"
+        }
+      }
+    },
+    {
+      "opcode": "iot_whenReceivingTopicMsg",
+      "category": "IoT",
+      "shape": "hat",
+      "terminal": false,
+      "text": "when receiving topic [TOPIC_NAME] broadcast [MESSAGE]",
+      "args": {
+        "TOPIC_NAME": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "mesh1"
+        },
+        "MESSAGE": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "message"
+        }
+      }
+    },
+    {
+      "opcode": "iot_sendMqttMsgValueByName",
+      "category": "IoT",
+      "shape": "command",
+      "terminal": false,
+      "text": "broadcast [MESSAGE] on topic [TOPIC_NAME] with value [VALUE]",
+      "args": {
+        "MESSAGE": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "message"
+        },
+        "TOPIC_NAME": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "mesh1"
+        },
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        }
+      }
+    },
+    {
+      "opcode": "iot_mqttMsgValue",
+      "category": "IoT",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "topic [TOPIC_NAME] message [MESSAGE] valued received",
+      "args": {
+        "TOPIC_NAME": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "mesh1"
+        },
+        "MESSAGE": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "message"
+        }
+      }
+    },
+    {
+      "opcode": "temperatureHumiditySensor_getTemperatureValue",
+      "category": "DHT11 Sensor",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "temperature value [UNIT]",
+      "args": {
+        "UNIT": {
+          "kind": "input",
+          "shadowType": "temperatureHumiditySensor_menu_unit",
+          "shadowField": "unit",
+          "default": "Celsius",
+          "options": [
+            [
+              "°C",
+              "Celsius"
+            ],
+            [
+              "°F",
+              "Fahrenheit"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "temperatureHumiditySensor_getHumidityValue",
+      "category": "DHT11 Sensor",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "humidity value (%)",
+      "args": {}
+    },
+    {
+      "opcode": "rotaryAngleSensor_rasReadValue",
+      "category": "Rotary Angle Sensor",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "rotary angle sensor value",
+      "args": {}
+    },
+    {
+      "opcode": "joystick_getXValue",
+      "category": "Joystick",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "X-value",
+      "args": {}
+    },
+    {
+      "opcode": "joystick_getYValue",
+      "category": "Joystick",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "Y-value",
+      "args": {}
+    },
+    {
+      "opcode": "ledStrip_ledStripShowAll",
+      "category": "LED Strip",
+      "shape": "command",
+      "terminal": false,
+      "text": "set all LEDs red [RED_VALUE] green [GREEN_VALUE] blue [BLUE_VALUE]",
+      "args": {
+        "RED_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        },
+        "GREEN_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        },
+        "BLUE_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        }
+      }
+    },
+    {
+      "opcode": "ledStrip_ledStripShowSingle",
+      "category": "LED Strip",
+      "shape": "command",
+      "terminal": false,
+      "text": "set LED [LED_INDEX] red [RED_VALUE] green [GREEN_VALUE] blue [BLUE_VALUE]",
+      "args": {
+        "LED_INDEX": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        },
+        "RED_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        },
+        "GREEN_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        },
+        "BLUE_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        }
+      }
+    },
+    {
+      "opcode": "ledStrip_ledAllOff",
+      "category": "LED Strip",
+      "shape": "command",
+      "terminal": false,
+      "text": "turn all LEDs off",
+      "args": {}
+    },
+    {
+      "opcode": "ledStrip_turnLedEffect",
+      "category": "LED Strip",
+      "shape": "command",
+      "terminal": false,
+      "text": "LED strip effect [TYPE]",
+      "args": {
+        "TYPE": {
+          "kind": "input",
+          "shadowType": "ledStrip_menu_effect",
+          "shadowField": "effect",
+          "default": "1",
+          "options": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "3",
+              "3"
+            ],
+            [
+              "4",
+              "4"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "ledStrip_turnLedEffectWithTime",
+      "category": "LED Strip",
+      "shape": "command",
+      "terminal": false,
+      "text": "LED strip effect [TYPE] for [TIME]s",
+      "args": {
+        "TYPE": {
+          "kind": "input",
+          "shadowType": "ledStrip_menu_effect",
+          "shadowField": "effect",
+          "default": "1",
+          "options": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "3",
+              "3"
+            ],
+            [
+              "4",
+              "4"
+            ]
+          ]
+        },
+        "TIME": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        }
+      }
+    },
+    {
+      "opcode": "ledStrip_stopEffect",
+      "category": "LED Strip",
+      "shape": "command",
+      "terminal": false,
+      "text": "stop LED strip effect",
+      "args": {}
+    },
+    {
+      "opcode": "servo360_servo360Run",
+      "category": "360° SERVO",
+      "shape": "command",
+      "terminal": false,
+      "text": "set 360° servo angle to [ANGLE]",
+      "args": {
+        "ANGLE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0"
+        }
+      }
+    },
+    {
+      "opcode": "pins_digitalReadPin",
+      "category": "Pins",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "digital read pin [PIN]",
+      "args": {
+        "PIN": {
+          "kind": "input",
+          "shadowType": "pins_menu_pinMenu",
+          "shadowField": "pinMenu",
+          "default": "D1",
+          "options": [
+            [
+              "D1",
+              "D1"
+            ],
+            [
+              "D2",
+              "D2"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "pins_digitalWritePin",
+      "category": "Pins",
+      "shape": "command",
+      "terminal": false,
+      "text": "digital write pin [PIN] to [VALUE]",
+      "args": {
+        "PIN": {
+          "kind": "input",
+          "shadowType": "pins_menu_pinMenu",
+          "shadowField": "pinMenu",
+          "default": "D1",
+          "options": [
+            [
+              "D1",
+              "D1"
+            ],
+            [
+              "D2",
+              "D2"
+            ]
+          ]
+        },
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0"
+        }
+      }
+    },
+    {
+      "opcode": "pins_analogReadPin",
+      "category": "Pins",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "analog read pin [PIN]",
+      "args": {
+        "PIN": {
+          "kind": "input",
+          "shadowType": "pins_menu_pinMenu",
+          "shadowField": "pinMenu",
+          "default": "D1",
+          "options": [
+            [
+              "D1",
+              "D1"
+            ],
+            [
+              "D2",
+              "D2"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "pins_analogWritePin",
+      "category": "Pins",
+      "shape": "command",
+      "terminal": false,
+      "text": "analog write pin [PIN] to [VALUE]",
+      "args": {
+        "PIN": {
+          "kind": "input",
+          "shadowType": "pins_menu_pinMenu",
+          "shadowField": "pinMenu",
+          "default": "D1",
+          "options": [
+            [
+              "D1",
+              "D1"
+            ],
+            [
+              "D2",
+              "D2"
+            ]
+          ]
+        },
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0"
+        }
+      }
+    },
+    {
+      "opcode": "pins_analogSetPeriod",
+      "category": "Pins",
+      "shape": "command",
+      "terminal": false,
+      "text": "analog set period pin [PIN] to (μs)[VALUE]",
+      "args": {
+        "PIN": {
+          "kind": "input",
+          "shadowType": "pins_menu_pinMenu",
+          "shadowField": "pinMenu",
+          "default": "D1",
+          "options": [
+            [
+              "D1",
+              "D1"
+            ],
+            [
+              "D2",
+              "D2"
+            ]
+          ]
+        },
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "20000"
+        }
+      }
+    },
+    {
+      "opcode": "pins_pulseInPin",
+      "category": "Pins",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "pulse in (μs) pin [PIN] pulsed [PULSED]",
+      "args": {
+        "PIN": {
+          "kind": "input",
+          "shadowType": "pins_menu_pinMenu",
+          "shadowField": "pinMenu",
+          "default": "D1",
+          "options": [
+            [
+              "D1",
+              "D1"
+            ],
+            [
+              "D2",
+              "D2"
+            ]
+          ]
+        },
+        "PULSED": {
+          "kind": "input",
+          "shadowType": "pins_menu_pulsedMenu",
+          "shadowField": "pulsedMenu",
+          "default": "1",
+          "options": [
+            [
+              "high",
+              "1"
+            ],
+            [
+              "low",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "pins_mapValue",
+      "category": "Pins",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "map [VALUE] from low [LOW] from high [HIGH] to low [TO_LOW] to high [TO_HIGH]",
+      "args": {
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0"
+        },
+        "LOW": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0"
+        },
+        "HIGH": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0"
+        },
+        "TO_LOW": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0"
+        },
+        "TO_HIGH": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0"
+        }
+      }
+    },
+    {
+      "opcode": "gamepad_whenBcButtonPressed",
+      "category": "Bluetooth Controller",
+      "shape": "hat",
+      "terminal": false,
+      "text": "when bluetooth control [BUTTON_KEY] key pressed",
+      "args": {
+        "BUTTON_KEY": {
+          "kind": "input",
+          "shadowType": "gamepad_menu_buttonKey",
+          "shadowField": "buttonKey",
+          "default": "LT",
+          "options": [
+            [
+              "ZL",
+              "LT"
+            ],
+            [
+              "L",
+              "LB"
+            ],
+            [
+              "ZR",
+              "RT"
+            ],
+            [
+              "R",
+              "RB"
+            ],
+            [
+              "X",
+              "X"
+            ],
+            [
+              "Y",
+              "Y"
+            ],
+            [
+              "A",
+              "A"
+            ],
+            [
+              "B",
+              "B"
+            ],
+            [
+              "up",
+              "up"
+            ],
+            [
+              "down",
+              "down"
+            ],
+            [
+              "left",
+              "left"
+            ],
+            [
+              "right",
+              "right"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "gamepad_whenJoyStickButtonPressed",
+      "category": "Bluetooth Controller",
+      "shape": "hat",
+      "terminal": false,
+      "text": "when bluetooth control [DIRECTION] joystick [JOYSTICK_DIRECTION]",
+      "args": {
+        "DIRECTION": {
+          "kind": "input",
+          "shadowType": "gamepad_menu_direction",
+          "shadowField": "direction",
+          "default": "left",
+          "options": [
+            [
+              "left",
+              "left"
+            ],
+            [
+              "right",
+              "right"
+            ]
+          ]
+        },
+        "JOYSTICK_DIRECTION": {
+          "kind": "input",
+          "shadowType": "gamepad_menu_buttonKey2",
+          "shadowField": "buttonKey2",
+          "default": "up",
+          "options": [
+            [
+              "↑",
+              "up"
+            ],
+            [
+              "↓",
+              "down"
+            ],
+            [
+              "←",
+              "left"
+            ],
+            [
+              "→",
+              "right"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "gamepad_isBcButtonPressed",
+      "category": "Bluetooth Controller",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "is bluetooth control [BUTTON_KEY] key pressed",
+      "args": {
+        "BUTTON_KEY": {
+          "kind": "input",
+          "shadowType": "gamepad_menu_buttonKey",
+          "shadowField": "buttonKey",
+          "default": "LT",
+          "options": [
+            [
+              "ZL",
+              "LT"
+            ],
+            [
+              "L",
+              "LB"
+            ],
+            [
+              "ZR",
+              "RT"
+            ],
+            [
+              "R",
+              "RB"
+            ],
+            [
+              "X",
+              "X"
+            ],
+            [
+              "Y",
+              "Y"
+            ],
+            [
+              "A",
+              "A"
+            ],
+            [
+              "B",
+              "B"
+            ],
+            [
+              "up",
+              "up"
+            ],
+            [
+              "down",
+              "down"
+            ],
+            [
+              "left",
+              "left"
+            ],
+            [
+              "right",
+              "right"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "gamepad_isBcJoyStickReleased",
+      "category": "Bluetooth Controller",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "is bluetooth control [DIRECTION] joystick [JOYSTICK_DIRECTION]",
+      "args": {
+        "DIRECTION": {
+          "kind": "input",
+          "shadowType": "gamepad_menu_direction",
+          "shadowField": "direction",
+          "default": "left",
+          "options": [
+            [
+              "left",
+              "left"
+            ],
+            [
+              "right",
+              "right"
+            ]
+          ]
+        },
+        "JOYSTICK_DIRECTION": {
+          "kind": "input",
+          "shadowType": "gamepad_menu_buttonKey2",
+          "shadowField": "buttonKey2",
+          "default": "up",
+          "options": [
+            [
+              "↑",
+              "up"
+            ],
+            [
+              "↓",
+              "down"
+            ],
+            [
+              "←",
+              "left"
+            ],
+            [
+              "→",
+              "right"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "gamepad_getBcJoyStickOffset",
+      "category": "Bluetooth Controller",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "[DIRECTION] joystick [DIRECTION2] offset",
+      "args": {
+        "DIRECTION": {
+          "kind": "input",
+          "shadowType": "gamepad_menu_direction",
+          "shadowField": "direction",
+          "default": "left",
+          "options": [
+            [
+              "left",
+              "left"
+            ],
+            [
+              "right",
+              "right"
+            ]
+          ]
+        },
+        "DIRECTION2": {
+          "kind": "input",
+          "shadowType": "gamepad_menu_direction2",
+          "shadowField": "direction2",
+          "default": "vertical",
+          "options": [
+            [
+              "vertical",
+              "vertical"
+            ],
+            [
+              "horizontal",
+              "level"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "ports_setPortToSensors",
+      "category": "Multi-Port Connection Module",
+      "shape": "command",
+      "terminal": false,
+      "text": "set port [PORT] as [TYPE]",
+      "args": {
+        "PORT": {
+          "kind": "input",
+          "shadowType": "ports_menu_port",
+          "shadowField": "port",
+          "default": "1",
+          "options": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ]
+          ]
+        },
+        "TYPE": {
+          "kind": "input",
+          "shadowType": "ports_menu_direction",
+          "shadowField": "direction",
+          "default": "servo360",
+          "options": [
+            [
+              "360° SERVO",
+              "servo360"
+            ],
+            [
+              "DHT11 Sensor",
+              "temperature_humidity_sensor"
+            ],
+            [
+              "LED Strip",
+              "led_strip"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_setWhiteBalance",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "camera white balance setting [ACTION]",
+      "args": {
+        "ACTION": {
+          "kind": "input",
+          "shadowType": "vision_menu_actionMenu2",
+          "shadowField": "actionMenu2",
+          "default": "Open",
+          "options": [
+            [
+              "on",
+              "Open"
+            ],
+            [
+              "off",
+              "Close"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_setCameraFillLight2",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "[ACTION] camera fill light",
+      "args": {
+        "ACTION": {
+          "kind": "input",
+          "shadowType": "vision_menu_actionMenu",
+          "shadowField": "actionMenu",
+          "default": "start",
+          "options": [
+            [
+              "on",
+              "start"
+            ],
+            [
+              "off",
+              "stop"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_setCameraFlip",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "[ACTION] flipped preview",
+      "args": {
+        "ACTION": {
+          "kind": "input",
+          "shadowType": "vision_menu_actionMenu",
+          "shadowField": "actionMenu",
+          "default": "start",
+          "options": [
+            [
+              "on",
+              "start"
+            ],
+            [
+              "off",
+              "stop"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_setCameraMirror",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "[ACTION] mirrored preview",
+      "args": {
+        "ACTION": {
+          "kind": "input",
+          "shadowType": "vision_menu_actionMenu",
+          "shadowField": "actionMenu",
+          "default": "start",
+          "options": [
+            [
+              "on",
+              "start"
+            ],
+            [
+              "off",
+              "stop"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_cameraInit",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "initialize camera",
+      "args": {}
+    },
+    {
+      "opcode": "vision_startHumanFace",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "[ACTION] human face detection",
+      "args": {
+        "ACTION": {
+          "kind": "input",
+          "shadowType": "vision_menu_actionMenu",
+          "shadowField": "actionMenu",
+          "default": "start",
+          "options": [
+            [
+              "on",
+              "start"
+            ],
+            [
+              "off",
+              "stop"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_isFaceDetection",
+      "category": "Vision",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "is a face detected",
+      "args": {}
+    },
+    {
+      "opcode": "vision_getFacePosition",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "human face [POSITION] center coordinates",
+      "args": {
+        "POSITION": {
+          "kind": "input",
+          "shadowType": "vision_menu_positionMenu",
+          "shadowField": "positionMenu",
+          "default": "x",
+          "options": [
+            [
+              "X",
+              "x"
+            ],
+            [
+              "Y",
+              "y"
+            ],
+            [
+              "width",
+              "width"
+            ],
+            [
+              "height",
+              "height"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_startHumanIdFace",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "[ACTION] human face ID recognition",
+      "args": {
+        "ACTION": {
+          "kind": "input",
+          "shadowType": "vision_menu_actionMenu",
+          "shadowField": "actionMenu",
+          "default": "start",
+          "options": [
+            [
+              "on",
+              "start"
+            ],
+            [
+              "off",
+              "stop"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_isFindHumanId",
+      "category": "Vision",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "is a face ID [POSITION] recognition",
+      "args": {
+        "POSITION": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        }
+      }
+    },
+    {
+      "opcode": "vision_getFaceIDPosition",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "human face [ID] center [POSITION] value",
+      "args": {
+        "ID": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        },
+        "POSITION": {
+          "kind": "input",
+          "shadowType": "vision_menu_positionMenu",
+          "shadowField": "positionMenu",
+          "default": "x",
+          "options": [
+            [
+              "X",
+              "x"
+            ],
+            [
+              "Y",
+              "y"
+            ],
+            [
+              "width",
+              "width"
+            ],
+            [
+              "height",
+              "height"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_startFindCat",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "[ACTION] cat face detection",
+      "args": {
+        "ACTION": {
+          "kind": "input",
+          "shadowType": "vision_menu_actionMenu",
+          "shadowField": "actionMenu",
+          "default": "start",
+          "options": [
+            [
+              "on",
+              "start"
+            ],
+            [
+              "off",
+              "stop"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_isFindCat",
+      "category": "Vision",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "is a cat face detected",
+      "args": {}
+    },
+    {
+      "opcode": "vision_getCatFacePosition",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "cat face [POSITION] center coordinates",
+      "args": {
+        "POSITION": {
+          "kind": "input",
+          "shadowType": "vision_menu_positionMenu",
+          "shadowField": "positionMenu",
+          "default": "x",
+          "options": [
+            [
+              "X",
+              "x"
+            ],
+            [
+              "Y",
+              "y"
+            ],
+            [
+              "width",
+              "width"
+            ],
+            [
+              "height",
+              "height"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_startDaisySunflowerClassify",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "[ACTION] MNIST recognition",
+      "args": {
+        "ACTION": {
+          "kind": "input",
+          "shadowType": "vision_menu_actionMenu",
+          "shadowField": "actionMenu",
+          "default": "start",
+          "options": [
+            [
+              "on",
+              "start"
+            ],
+            [
+              "off",
+              "stop"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_getDaisySunflowerClassify",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "MNIST recognition result",
+      "args": {}
+    },
+    {
+      "opcode": "vision_isDaisySunflowerClassify",
+      "category": "Vision",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "is the MNIST found",
+      "args": {}
+    },
+    {
+      "opcode": "vision_setMnistThreshold",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "set MNIST pixel color threshold [VALUE]",
+      "args": {
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_uint8_number",
+          "shadowField": "NUM",
+          "default": "100"
+        }
+      }
+    },
+    {
+      "opcode": "vision_addMnistThreshold",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "add [VALUE] to the MNIST pixel color threshold",
+      "args": {
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_uint8_number",
+          "shadowField": "NUM",
+          "default": "0"
+        }
+      }
+    },
+    {
+      "opcode": "vision_reduceMnistThreshold",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "subtract [VALUE] from the MNIST pixel color threshold",
+      "args": {
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_uint8_number",
+          "shadowField": "NUM",
+          "default": "0"
+        }
+      }
+    },
+    {
+      "opcode": "vision_tagRecognition",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "[ACTION] AprilTag detection",
+      "args": {
+        "ACTION": {
+          "kind": "input",
+          "shadowType": "vision_menu_actionMenu",
+          "shadowField": "actionMenu",
+          "default": "start",
+          "options": [
+            [
+              "on",
+              "start"
+            ],
+            [
+              "off",
+              "stop"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_isTagRecognition2",
+      "category": "Vision",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "is AprilTag ID detected",
+      "args": {}
+    },
+    {
+      "opcode": "vision_isTagRecognition",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "get AprilTag ID",
+      "args": {}
+    },
+    {
+      "opcode": "vision_isTagRecognitionResult",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "get AprilTag ID [INDEX] [POSITION] spatial position",
+      "args": {
+        "INDEX": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        },
+        "POSITION": {
+          "kind": "input",
+          "shadowType": "vision_menu_positionMenu3",
+          "shadowField": "positionMenu3",
+          "default": "x_translation",
+          "options": [
+            [
+              "x-translation",
+              "x_translation"
+            ],
+            [
+              "y-translation",
+              "y_translation"
+            ],
+            [
+              "z-translation",
+              "z_translation"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_getTagRotationAmount",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "get AprilTag ID [INDEX] [POSITION] rotation amount",
+      "args": {
+        "INDEX": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        },
+        "POSITION": {
+          "kind": "input",
+          "shadowType": "vision_menu_positionMenu4",
+          "shadowField": "positionMenu4",
+          "default": "x_rotation",
+          "options": [
+            [
+              "x-rotation",
+              "x_rotation"
+            ],
+            [
+              "y-rotation",
+              "y_rotation"
+            ],
+            [
+              "z-rotation",
+              "z_rotation"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_getColorThresholdType",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "set detection frame size w: [WIDTH] h: [HEIGHT] Perform color detection at starting point x: [X] y: [Y] and get the [LAB] value",
+      "args": {
+        "WIDTH": {
+          "kind": "input",
+          "shadowType": "math_1to240_number",
+          "shadowField": "NUM",
+          "default": "80"
+        },
+        "HEIGHT": {
+          "kind": "input",
+          "shadowType": "math_1to240_number",
+          "shadowField": "NUM",
+          "default": "80"
+        },
+        "X": {
+          "kind": "input",
+          "shadowType": "math_0to239_number",
+          "shadowField": "NUM",
+          "default": "80"
+        },
+        "Y": {
+          "kind": "input",
+          "shadowType": "math_0to239_number",
+          "shadowField": "NUM",
+          "default": "80"
+        },
+        "LAB": {
+          "kind": "input",
+          "shadowType": "vision_menu_colorMenu",
+          "shadowField": "colorMenu",
+          "default": "L",
+          "options": [
+            [
+              "L",
+              "L"
+            ],
+            [
+              "A",
+              "A"
+            ],
+            [
+              "B",
+              "B"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_startColorRecognition",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "[ACTION] color block detection",
+      "args": {
+        "ACTION": {
+          "kind": "input",
+          "shadowType": "vision_menu_actionMenu",
+          "shadowField": "actionMenu",
+          "default": "start",
+          "options": [
+            [
+              "on",
+              "start"
+            ],
+            [
+              "off",
+              "stop"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_isFindColorID",
+      "category": "Vision",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "is the color block ID [ID] detected",
+      "args": {
+        "ID": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        }
+      }
+    },
+    {
+      "opcode": "vision_getColorIDPosition",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "the [POSITION] value of the color block ID [ID]",
+      "args": {
+        "POSITION": {
+          "kind": "input",
+          "shadowType": "vision_menu_positionMenu",
+          "shadowField": "positionMenu",
+          "default": "x",
+          "options": [
+            [
+              "X",
+              "x"
+            ],
+            [
+              "Y",
+              "y"
+            ],
+            [
+              "width",
+              "width"
+            ],
+            [
+              "height",
+              "height"
+            ]
+          ]
+        },
+        "ID": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        }
+      }
+    },
+    {
+      "opcode": "vision_isColorDetected",
+      "category": "Vision",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "is color [COLOR] detected",
+      "args": {
+        "COLOR": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "color"
+        }
+      }
+    },
+    {
+      "opcode": "vision_getColorPosition",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "the [POSITION] value of the color block [COLOR]",
+      "args": {
+        "POSITION": {
+          "kind": "input",
+          "shadowType": "vision_menu_positionMenu",
+          "shadowField": "positionMenu",
+          "default": "x",
+          "options": [
+            [
+              "X",
+              "x"
+            ],
+            [
+              "Y",
+              "y"
+            ],
+            [
+              "width",
+              "width"
+            ],
+            [
+              "height",
+              "height"
+            ]
+          ]
+        },
+        "COLOR": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "color"
+        }
+      }
+    },
+    {
+      "opcode": "vision_cleanColorTypeThreshold",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "clear all new color blocks detection",
+      "args": {}
+    },
+    {
+      "opcode": "vision_addColorTypeThreshold",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "set color block category [VALUE] threshold for L:[L] A:[A] B:[B]",
+      "args": {
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "color"
+        },
+        "L": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "0,100"
+        },
+        "A": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "-128,127"
+        },
+        "B": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "-128,127"
+        }
+      }
+    },
+    {
+      "opcode": "vision_addColorTypeThreshold2",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "set color block category [VALUE]",
+      "args": {
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "vision_menu_colorTypeMenu",
+          "shadowField": "colorTypeMenu",
+          "default": "red(L:30,70,A:30,90,B:30,80)",
+          "options": [
+            [
+              "red(L:30,70,A:30,90,B:30,80)",
+              "red(L:30,70,A:30,90,B:30,80)"
+            ],
+            [
+              "yellow(L:30,100,A:-15,5,B:17,80)",
+              "yellow(L:30,100,A:-15,5,B:17,80)"
+            ],
+            [
+              "green(L:20,80,A:-45,-15,B:5,45)",
+              "green(L:20,80,A:-45,-15,B:5,45)"
+            ],
+            [
+              "blue(L:20,80,A:-15,40,B:-80,-31)",
+              "blue(L:20,80,A:-15,40,B:-80,-31)"
+            ],
+            [
+              "purple(L:20,80,A:5,25,B:-32,-8)",
+              "purple(L:20,80,A:5,25,B:-32,-8)"
+            ],
+            [
+              "white(L:65,100,A:-5,5,B:-5,10)",
+              "white(L:65,100,A:-5,5,B:-5,10)"
+            ],
+            [
+              "black(L:0,40,A:-15,0,B:3,13)",
+              "black(L:0,40,A:-15,0,B:3,13)"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_startFindRegressionLine",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "[ACTION] line-following color block detection",
+      "args": {
+        "ACTION": {
+          "kind": "input",
+          "shadowType": "vision_menu_actionMenu",
+          "shadowField": "actionMenu",
+          "default": "start",
+          "options": [
+            [
+              "on",
+              "start"
+            ],
+            [
+              "off",
+              "stop"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "vision_isLineRecognition",
+      "category": "Vision",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "is line-following color detected",
+      "args": {}
+    },
+    {
+      "opcode": "vision_getFindRegressionLine",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "Offset angle",
+      "args": {}
+    },
+    {
+      "opcode": "vision_getRhoRegressionLine",
+      "category": "Vision",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "Offset",
+      "args": {}
+    },
+    {
+      "opcode": "vision_setColorBlockID",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "set line-following color block parameters to color ID [ID]",
+      "args": {
+        "ID": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        }
+      }
+    },
+    {
+      "opcode": "vision_addColorThreshold",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "set line-following color [VALUE] threshold for L:[L] A:[A] B:[B]",
+      "args": {
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "color"
+        },
+        "L": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "0,100"
+        },
+        "A": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "-128,127"
+        },
+        "B": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "-128,127"
+        }
+      }
+    },
+    {
+      "opcode": "vision_addColorThreshold2",
+      "category": "Vision",
+      "shape": "command",
+      "terminal": false,
+      "text": "set line-following color category [VALUE]",
+      "args": {
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "vision_menu_colorTypeMenu",
+          "shadowField": "colorTypeMenu",
+          "default": "red(L:30,70,A:30,90,B:30,80)",
+          "options": [
+            [
+              "red(L:30,70,A:30,90,B:30,80)",
+              "red(L:30,70,A:30,90,B:30,80)"
+            ],
+            [
+              "yellow(L:30,100,A:-15,5,B:17,80)",
+              "yellow(L:30,100,A:-15,5,B:17,80)"
+            ],
+            [
+              "green(L:20,80,A:-45,-15,B:5,45)",
+              "green(L:20,80,A:-45,-15,B:5,45)"
+            ],
+            [
+              "blue(L:20,80,A:-15,40,B:-80,-31)",
+              "blue(L:20,80,A:-15,40,B:-80,-31)"
+            ],
+            [
+              "purple(L:20,80,A:5,25,B:-32,-8)",
+              "purple(L:20,80,A:5,25,B:-32,-8)"
+            ],
+            [
+              "white(L:65,100,A:-5,5,B:-5,10)",
+              "white(L:65,100,A:-5,5,B:-5,10)"
+            ],
+            [
+              "black(L:0,40,A:-15,0,B:3,13)",
+              "black(L:0,40,A:-15,0,B:3,13)"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "board_setLegoMotorRun",
+      "category": "EB for 2025 MWRC",
+      "shape": "command",
+      "terminal": false,
+      "text": "set motor [INDEX] run [ROTATE] with [VALUE] %speed",
+      "args": {
+        "INDEX": {
+          "kind": "input",
+          "shadowType": "board_menu_indexMenu",
+          "shadowField": "indexMenu",
+          "default": "1",
+          "options": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ]
+          ]
+        },
+        "ROTATE": {
+          "kind": "input",
+          "shadowType": "board_menu_motionRotate",
+          "shadowField": "motionRotate",
+          "default": "clockwise",
+          "options": [
+            [
+              "clockwise",
+              "clockwise"
+            ],
+            [
+              "counterclockwise",
+              "counterclockwise"
+            ]
+          ]
+        },
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_0to100_number",
+          "shadowField": "NUM",
+          "default": "100"
+        }
+      }
+    },
+    {
+      "opcode": "board_setServoRun",
+      "category": "EB for 2025 MWRC",
+      "shape": "command",
+      "terminal": false,
+      "text": "set 360° servo [INDEX] angle to [VALUE]",
+      "args": {
+        "INDEX": {
+          "kind": "input",
+          "shadowType": "board_menu_indexMenu",
+          "shadowField": "indexMenu",
+          "default": "1",
+          "options": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ]
+          ]
+        },
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0"
+        }
+      }
+    },
+    {
+      "opcode": "board2026_setLegoMotorRun",
+      "category": "EB for 2026 MWRC",
+      "shape": "command",
+      "terminal": false,
+      "text": "set motor [INDEX] run [ROTATE] with [VALUE] %speed",
+      "args": {
+        "INDEX": {
+          "kind": "input",
+          "shadowType": "board2026_menu_indexMenu",
+          "shadowField": "indexMenu",
+          "default": "1",
+          "options": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2"
+            ]
+          ]
+        },
+        "ROTATE": {
+          "kind": "input",
+          "shadowType": "board2026_menu_motionRotate",
+          "shadowField": "motionRotate",
+          "default": "clockwise",
+          "options": [
+            [
+              "clockwise",
+              "clockwise"
+            ],
+            [
+              "counterclockwise",
+              "counterclockwise"
+            ]
+          ]
+        },
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_0to100_number",
+          "shadowField": "NUM",
+          "default": "100"
+        }
+      }
+    },
+    {
+      "opcode": "board2026_setServoRun",
+      "category": "EB for 2026 MWRC",
+      "shape": "command",
+      "terminal": false,
+      "text": "set 360° servo 1 angle to [VALUE]",
+      "args": {
+        "VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0"
+        }
+      }
+    },
+    {
+      "opcode": "board2026_setLedStripShowAll",
+      "category": "EB for 2026 MWRC",
+      "shape": "command",
+      "terminal": false,
+      "text": "set all LEDs red [RED_VALUE] green [GREEN_VALUE] blue [BLUE_VALUE]",
+      "args": {
+        "RED_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        },
+        "GREEN_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        },
+        "BLUE_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        }
+      }
+    },
+    {
+      "opcode": "board2026_setLedStripShowSingle",
+      "category": "EB for 2026 MWRC",
+      "shape": "command",
+      "terminal": false,
+      "text": "set LED [LED_INDEX] red [RED_VALUE] green [GREEN_VALUE] blue [BLUE_VALUE]",
+      "args": {
+        "LED_INDEX": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        },
+        "RED_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        },
+        "GREEN_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        },
+        "BLUE_VALUE": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "50"
+        }
+      }
+    },
+    {
+      "opcode": "board2026_setLedAllOff",
+      "category": "EB for 2026 MWRC",
+      "shape": "command",
+      "terminal": false,
+      "text": "turn all LEDs off",
+      "args": {}
+    },
+    {
+      "opcode": "board2026_setLedEffect",
+      "category": "EB for 2026 MWRC",
+      "shape": "command",
+      "terminal": false,
+      "text": "LED strip effect [TYPE]",
+      "args": {
+        "TYPE": {
+          "kind": "input",
+          "shadowType": "board2026_menu_effect",
+          "shadowField": "effect",
+          "default": "0",
+          "options": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "2",
+              "1"
+            ],
+            [
+              "3",
+              "2"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "board2026_openLedEffectWithTime",
+      "category": "EB for 2026 MWRC",
+      "shape": "command",
+      "terminal": false,
+      "text": "LED strip effect [TYPE] for [TIME]s",
+      "args": {
+        "TYPE": {
+          "kind": "input",
+          "shadowType": "board2026_menu_effect",
+          "shadowField": "effect",
+          "default": "0",
+          "options": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "2",
+              "1"
+            ],
+            [
+              "3",
+              "2"
+            ]
+          ]
+        },
+        "TIME": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "1"
+        }
+      }
+    },
+    {
+      "opcode": "board2026_setLedStopEffect",
+      "category": "EB for 2026 MWRC",
+      "shape": "command",
+      "terminal": false,
+      "text": "stop LED strip effect",
+      "args": {}
+    },
+    {
+      "opcode": "tm2scratch_isImageLabelDetected",
+      "category": "tm2scratch",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "image [LABEL] detected",
+      "args": {
+        "LABEL": {
+          "kind": "input",
+          "shadowType": "tm2scratch_menu_image_labels_menu",
+          "shadowField": "image_labels_menu",
+          "default": "",
+          "options": [
+            [
+              "",
+              ""
+            ]
+          ],
+          "dynamic": true
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_imageLabelConfidence",
+      "category": "tm2scratch",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "confidence of image [LABEL]",
+      "args": {
+        "LABEL": {
+          "kind": "input",
+          "shadowType": "tm2scratch_menu_image_labels_without_any_menu",
+          "shadowField": "image_labels_without_any_menu",
+          "default": "",
+          "options": [
+            [
+              "",
+              ""
+            ]
+          ],
+          "dynamic": true
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_setImageClassificationModelURL",
+      "category": "tm2scratch",
+      "shape": "command",
+      "terminal": false,
+      "text": "image classification model URL [URL]",
+      "args": {
+        "URL": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "Paste URL Here!"
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_getImageLabel",
+      "category": "tm2scratch",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "image label",
+      "args": {}
+    },
+    {
+      "opcode": "tm2scratch_isSoundLabelDetected",
+      "category": "tm2scratch",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "sound [LABEL] detected",
+      "args": {
+        "LABEL": {
+          "kind": "input",
+          "shadowType": "tm2scratch_menu_sound_labels_menu",
+          "shadowField": "sound_labels_menu",
+          "default": "",
+          "options": [
+            [
+              "",
+              ""
+            ]
+          ],
+          "dynamic": true
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_soundLabelConfidence",
+      "category": "tm2scratch",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "confidence of audio [LABEL]",
+      "args": {
+        "LABEL": {
+          "kind": "input",
+          "shadowType": "tm2scratch_menu_sound_labels_without_any_menu",
+          "shadowField": "sound_labels_without_any_menu",
+          "default": "",
+          "options": [
+            [
+              "",
+              ""
+            ]
+          ],
+          "dynamic": true
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_setSoundClassificationModelURL",
+      "category": "tm2scratch",
+      "shape": "command",
+      "terminal": false,
+      "text": "audio classification model URL [URL]",
+      "args": {
+        "URL": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "Paste URL Here!"
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_getSoundLabel",
+      "category": "tm2scratch",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "sound label",
+      "args": {}
+    },
+    {
+      "opcode": "tm2scratch_isPoseLabelDetected",
+      "category": "tm2scratch",
+      "shape": "boolean",
+      "terminal": false,
+      "text": "pose [LABEL] detected",
+      "args": {
+        "LABEL": {
+          "kind": "input",
+          "shadowType": "tm2scratch_menu_pose_labels_menu",
+          "shadowField": "pose_labels_menu",
+          "default": "",
+          "options": [
+            [
+              "",
+              ""
+            ]
+          ],
+          "dynamic": true
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_poseLabelConfidence",
+      "category": "tm2scratch",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "confidence of pose [LABEL]",
+      "args": {
+        "LABEL": {
+          "kind": "input",
+          "shadowType": "tm2scratch_menu_pose_labels_without_any_menu",
+          "shadowField": "pose_labels_without_any_menu",
+          "default": "",
+          "options": [
+            [
+              "",
+              ""
+            ]
+          ],
+          "dynamic": true
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_setPoseClassificationModelURL",
+      "category": "tm2scratch",
+      "shape": "command",
+      "terminal": false,
+      "text": "pose classification model URL [URL]",
+      "args": {
+        "URL": {
+          "kind": "input",
+          "shadowType": "text",
+          "shadowField": "TEXT",
+          "default": "Paste URL Here!"
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_getPoseLabel",
+      "category": "tm2scratch",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "pose label",
+      "args": {}
+    },
+    {
+      "opcode": "tm2scratch_toggleClassification",
+      "category": "tm2scratch",
+      "shape": "command",
+      "terminal": false,
+      "text": "turn classification [CLASSIFICATION_STATE]",
+      "args": {
+        "CLASSIFICATION_STATE": {
+          "kind": "field",
+          "default": "off",
+          "options": [
+            [
+              "off",
+              "off"
+            ],
+            [
+              "on",
+              "on"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_setClassificationInterval",
+      "category": "tm2scratch",
+      "shape": "command",
+      "terminal": false,
+      "text": "Label once every [CLASSIFICATION_INTERVAL] seconds",
+      "args": {
+        "CLASSIFICATION_INTERVAL": {
+          "kind": "input",
+          "shadowType": "tm2scratch_menu_classification_interval_menu",
+          "shadowField": "classification_interval_menu",
+          "default": "1",
+          "options": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0.5",
+              "0.5"
+            ],
+            [
+              "0.2",
+              "0.2"
+            ],
+            [
+              "0.1",
+              "0.1"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_setConfidenceThreshold",
+      "category": "tm2scratch",
+      "shape": "command",
+      "terminal": false,
+      "text": "set confidence threshold to [CONFIDENCE_THRESHOLD]",
+      "args": {
+        "CONFIDENCE_THRESHOLD": {
+          "kind": "input",
+          "shadowType": "math_number",
+          "shadowField": "NUM",
+          "default": "0.5"
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_getConfidenceThreshold",
+      "category": "tm2scratch",
+      "shape": "reporter",
+      "terminal": false,
+      "text": "confidence threshold",
+      "args": {}
+    },
+    {
+      "opcode": "tm2scratch_videoToggle",
+      "category": "tm2scratch",
+      "shape": "command",
+      "terminal": false,
+      "text": "turn video [VIDEO_STATE]",
+      "args": {
+        "VIDEO_STATE": {
+          "kind": "field",
+          "default": "off",
+          "options": [
+            [
+              "off",
+              "off"
+            ],
+            [
+              "on",
+              "on"
+            ],
+            [
+              "on flipped",
+              "on-flipped"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "opcode": "tm2scratch_switchCamera",
+      "category": "tm2scratch",
+      "shape": "command",
+      "terminal": false,
+      "text": "switch webcam to [DEVICE]",
+      "args": {
+        "DEVICE": {
+          "kind": "input",
+          "shadowType": "tm2scratch_menu_mediadevices",
+          "shadowField": "mediadevices",
+          "default": "",
+          "options": [
+            [
+              "default",
+              ""
+            ],
+            [
+              "",
+              ""
+            ]
+          ],
+          "dynamic": true
+        }
+      }
+    }
+  ]
+}

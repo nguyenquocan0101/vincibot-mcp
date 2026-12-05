@@ -7,16 +7,18 @@
  */
 export function installHelper(): boolean {
   const w = window as any;
-  if (w.__vinci) return true;
+  // Bump when the helper's methods change: a page that outlives a server upgrade keeps the old helper otherwise.
+  const VERSION = 16;
+  if (w.__vinci?.version === VERSION) return true;
 
   let cachedStore: any = null;
 
-  function findStore(): any {
-    if (cachedStore) return cachedStore;
+  /** First React fiber (depth-first from the root) for which `match` returns a value. */
+  function findInFibers<T>(match: (fiber: any) => T | undefined): T | undefined {
     const el = Array.from(document.querySelectorAll("*")).find((e) =>
       Object.keys(e).some((k) => k.startsWith("__reactContainer") || k.startsWith("__reactFiber") || k.startsWith("__reactInternalInstance")),
     ) as any;
-    if (!el) return null;
+    if (!el) return undefined;
     const key = Object.keys(el).find((k) => k.startsWith("__react"))!;
     let fiber = el[key];
     if (fiber && fiber.stateNode && fiber.stateNode._internalRoot) fiber = fiber.stateNode._internalRoot.current;
@@ -26,15 +28,22 @@ export function installHelper(): boolean {
       const f = stack.pop();
       visited++;
       if (!f) continue;
-      const p = f.memoizedProps;
-      if (p && p.store && typeof p.store.getState === "function" && p.store.getState().scratchGui) {
-        cachedStore = p.store;
-        return cachedStore;
-      }
+      const found = match(f);
+      if (found !== undefined) return found;
       if (f.child) stack.push(f.child);
       if (f.sibling) stack.push(f.sibling);
     }
-    return null;
+    return undefined;
+  }
+
+  function findStore(): any {
+    if (cachedStore) return cachedStore;
+    cachedStore =
+      findInFibers((f) => {
+        const p = f.memoizedProps;
+        return p && p.store && typeof p.store.getState === "function" && p.store.getState().scratchGui ? p.store : undefined;
+      }) ?? null;
+    return cachedStore;
   }
 
   const gui = () => findStore()?.getState().scratchGui;
@@ -88,6 +97,11 @@ export function installHelper(): boolean {
           arg.shadowField = f.name;
           arg.default = String(f.getValue());
           arg.options = optionsOf(f);
+          // A menu filled by a function (recognition labels) or a site-defined dropdown that is
+          // not the extension's own "<ext>_menu_*" (trained AI models, cities) lists only what
+          // exists right now, so other values must stay valid.
+          const prefix = String(b.type).split("_")[0];
+          if (arg.options && (typeof f.menuGenerator_ === "function" || !String(target.type).startsWith(`${prefix}_menu_`))) arg.dynamic = true;
         }
       }
       const check = input.connection && input.connection.check_;
@@ -110,7 +124,10 @@ export function installHelper(): boolean {
     const toolbox = ws().getToolbox();
     const categories: Array<{ id: string; name: string }> = (toolbox?.categoryMenu_?.categories_ ?? []).map((c: any) => ({
       id: c.id_,
-      name: String(c.name_).replace(/^%\{BKY_CATEGORY_(\w+)\}$/, (_m: string, n: string) => n.charAt(0) + n.slice(1).toLowerCase()),
+      // TM2Scratch's toolbox category carries the name "undefined"; fall back to its id.
+      name: String(c.name_ == null || c.name_ === "undefined" ? c.id_ : c.name_).replace(/^%\{BKY_CATEGORY_(\w+)\}$/, (_m: string, n: string) =>
+        n === "MYBLOCKS" ? "My Blocks" : n.charAt(0) + n.slice(1).toLowerCase(),
+      ),
     }));
     const catName = (type: string) => {
       const prefix = type.split("_")[0];
@@ -131,6 +148,29 @@ export function installHelper(): boolean {
     return { categories, blocks };
   }
 
+  /** Ids of the extensions loaded in the editor (built-in VinciBot categories included). */
+  function extensions(): string[] {
+    const loaded = vm()?.extensionManager?._loadedExtensions;
+    return loaded ? Array.from(loaded.keys() as Iterable<string>).sort() : [];
+  }
+
+  /**
+   * Load an extension the way the "Add extension" dialog does, then wait until its
+   * blocks are in the toolbox. The server only passes ids from its allow-list.
+   */
+  async function loadExtension(id: string): Promise<void> {
+    requireReady();
+    if (!/^[A-Za-z0-9]+$/.test(id)) throw new Error(`Invalid extension id ${id}`);
+    const manager = vm().extensionManager;
+    if (!manager.isExtensionLoaded(id)) await manager.loadExtensionURL(id);
+    const deadline = Date.now() + 15000;
+    while (Date.now() < deadline) {
+      if (ws().getFlyout().getWorkspace().getTopBlocks(false).some((b: any) => b.type.startsWith(`${id}_`))) return;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    throw new Error(`Extension ${id} loaded but its blocks did not appear in the toolbox`);
+  }
+
   function snapshot() {
     requireReady();
     const target = vm().editingTarget;
@@ -141,6 +181,12 @@ export function installHelper(): boolean {
       target: target.getName(),
       blocks: target.blocks._blocks,
       variables: target === stage ? vars(stage) : [...vars(stage), ...vars(target)],
+      // Comments attached to blocks, by block id.
+      comments: Object.fromEntries(
+        Object.values(target.comments ?? {})
+          .filter((c: any) => c && c.blockId && target.blocks._blocks[c.blockId])
+          .map((c: any) => [c.blockId, String(c.text ?? "")]),
+      ),
     };
   }
 
@@ -151,6 +197,12 @@ export function installHelper(): boolean {
       const xy = b.getRelativeToSurfaceXY();
       const hw = b.getHeightWidth();
       bottom = Math.max(bottom, xy.y + hw.height + 48);
+    }
+    // A script's comment column can reach below its blocks.
+    for (const c of ws().getTopComments?.(false) ?? []) {
+      const xy = c.getXY?.();
+      const hw = c.getHeightWidth?.();
+      if (xy && hw && !Number.isNaN(xy.y)) bottom = Math.max(bottom, xy.y + hw.height + 48);
     }
     return bottom;
   }
@@ -165,8 +217,34 @@ export function installHelper(): boolean {
     if (top) {
       const xy = top.getRelativeToSurfaceXY();
       top.moveBy(posX - xy.x, posY - xy.y);
+      // Block comments from XML are created with events off, so the VM never hears of them and
+      // would not save them. Lay them out in one column right of the script (each level with its
+      // block, pushed down so none overlaps the one above), then announce each to the VM.
+      const known = vm().editingTarget.comments ?? {};
+      const commented = top
+        .getDescendants(false)
+        .filter((b: any) => b.comment && b.comment.id && !known[b.comment.id])
+        .sort((a: any, b: any) => a.getRelativeToSurfaceXY().y - b.getRelativeToSurfaceXY().y);
+      const column = top.getRelativeToSurfaceXY().x + top.getHeightWidth().width + 40;
+      let nextY = -Infinity;
+      for (const block of commented) {
+        const comment = block.comment;
+        const y = Math.max(block.getRelativeToSurfaceXY().y, nextY);
+        // Without this flag cleared, the comment re-places itself beside its block when it is first shown.
+        comment.needsAutoPositioning_ = false;
+        if (typeof comment.moveTo === "function") comment.moveTo(column, y);
+        nextY = y + (comment.getHeightWidth?.().height ?? 90) + 12;
+        SB().Events.fire(new (SB().Events.CommentCreate)(comment));
+      }
     }
     return ids;
+  }
+
+  /** Delete a script with its block comments: the VM keeps a deleted block's comment (and would save it) otherwise. */
+  function disposeScript(top: any): void {
+    const comments = vm().editingTarget.comments ?? {};
+    for (const block of top.getDescendants(false)) if (block.comment?.id) delete comments[block.comment.id];
+    top.dispose(false);
   }
 
   function deleteScript(id: string): boolean {
@@ -174,14 +252,17 @@ export function installHelper(): boolean {
     const b = ws().getBlockById(id);
     if (!b) return false;
     if (b.getParent()) throw new Error(`Block ${id} is not the top of a script`);
-    b.dispose(false);
+    disposeScript(b);
     return true;
   }
 
   function clearScripts(): number {
     requireReady();
     const tops = ws().getTopBlocks(false);
-    for (const b of tops) b.dispose(false);
+    for (const b of tops) disposeScript(b);
+    // Comments left pointing at blocks that no longer exist (some project files carry them) go too.
+    const target = vm().editingTarget;
+    for (const [id, c] of Object.entries<any>(target.comments ?? {})) if (c.blockId && !ws().getBlockById(c.blockId)) delete target.comments[id];
     return tops.length;
   }
 
@@ -216,6 +297,90 @@ export function installHelper(): boolean {
     if (sprite) vm().setEditingTarget(sprite.id);
   }
 
+  /**
+   * Save the open program to the signed-in user's account ("My Projects") through the menu
+   * bar's own Save handler. mode "new" forgets the cloud project the editor is linked to
+   * first, so a new project is created and none is overwritten; "update" overwrites the
+   * linked one, or the account project `projectId` when given (the editor is then linked to it).
+   * The title must already satisfy the site's name rule (checked by the server).
+   */
+  async function saveToAccount(title: string, mode: "new" | "update", projectId?: number): Promise<{ id: unknown; title: string }> {
+    requireReady();
+    const store = findStore();
+    const state = () => store.getState().scratchGui;
+    if (state().userState?.loginState !== "LOGGED") throw new Error("Not signed in to vinci.matatastudio.com in this browser. Ask the user to sign in (top right), then try again.");
+    if (mode === "update" && projectId) store.dispatch({ type: "scratch-gui/project-state/SET_MATA_PROJECT_ID", mataProjectId: projectId });
+    const linked = state().projectState?.mataProjectId ?? null;
+    if (mode === "update" && !linked) throw new Error('The open program is not linked to a project in the account yet; use mode "new" or give projectId');
+    // The menu bar component that owns the Save button (saveToServerHandler) and its uploader (uploadRef).
+    const saver = findInFibers((f) => (f.stateNode && typeof f.stateNode.saveToServerHandler === "function" ? f.stateNode : undefined));
+    if (!saver?.uploadRef?.downloadProject) throw new Error("The editor's Save button was not found; the site layout may have changed");
+
+    store.dispatch({ type: "projectTitle/SET_PROJECT_TITLE", title });
+    if (mode === "new") store.dispatch({ type: "scratch-gui/project-state/SET_MATA_PROJECT_ID", mataProjectId: null });
+    // The uploader reads title and project id from its props: wait until React has passed the new ones down.
+    const expectedId = mode === "new" ? null : linked;
+    for (let i = 0; i < 50; i++) {
+      const p = saver.uploadRef.props;
+      if (p.projectFilename === `${title}.mc` && (p.mataProjectId ?? null) === expectedId) break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const p = saver.uploadRef.props;
+    if (p.projectFilename !== `${title}.mc` || (p.mataProjectId ?? null) !== expectedId) throw new Error("The editor did not take the new title; nothing was saved");
+
+    const result = await new Promise<unknown>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("Save did not finish within 50 s; check the editor (screenshot) and My Projects")), 50000);
+      saver.saveToServerHandler((ok: (id: unknown) => void, fail: (e: unknown) => void) =>
+        saver.uploadRef.downloadProject(
+          (id: unknown) => {
+            clearTimeout(timer);
+            ok(id); // the site records the new project id and shows its "saved" message
+            resolve(id);
+          },
+          (err: unknown) => {
+            clearTimeout(timer);
+            try {
+              fail(err);
+            } catch {
+              // the site's handler expects a JSON string; other errors are reported below
+            }
+            reject(new Error(`Save failed: ${typeof err === "string" ? err : (err as any)?.message ?? JSON.stringify(err)}`));
+          },
+        ),
+      );
+    });
+    return { id: state().projectState?.mataProjectId ?? result, title };
+  }
+
+  /**
+   * While `on`, the site's USB connect (navigator.serial.requestPort) gets the robot's port
+   * from the ports the user already granted this site, instead of opening the chooser again.
+   * Returns the granted ports that match the robot's filter (empty: the chooser is needed once).
+   */
+  async function reuseGrantedSerialPort(on: boolean): Promise<Array<{ usbVendorId?: number; usbProductId?: number }>> {
+    const serial = (navigator as any).serial;
+    if (!serial) return [];
+    if (!serial.__vinciOriginalRequestPort) {
+      const original = serial.requestPort.bind(serial);
+      serial.__vinciOriginalRequestPort = original;
+      serial.requestPort = async (options?: { filters?: Array<{ usbVendorId?: number; usbProductId?: number }> }) => {
+        if (serial.__vinciReuse) {
+          const filters = options?.filters ?? [];
+          const ports = await serial.getPorts();
+          const port = ports.find((p: any) => {
+            const info = p.getInfo();
+            return !filters.length || filters.some((f) => (f.usbVendorId === undefined || f.usbVendorId === info.usbVendorId) && (f.usbProductId === undefined || f.usbProductId === info.usbProductId));
+          });
+          if (port) return port;
+        }
+        return original(options);
+      };
+    }
+    serial.__vinciReuse = on;
+    const ports = await serial.getPorts();
+    return ports.map((p: any) => p.getInfo()).filter((i: any) => i.usbVendorId === 12346);
+  }
+
   function robot() {
     const peripheral = vm()?.runtime?.peripheralExtensions?.VinciBot;
     const modals = gui()?.modals ?? {};
@@ -239,6 +404,9 @@ export function installHelper(): boolean {
       ready: !!(vm() && ws()),
       crashed: /something went wrong/i.test(document.body.innerText),
       projectTitle: g?.projectTitle ?? null,
+      signedIn: g?.userState?.loginState === "LOGGED",
+      /** Project in the user's account the editor saves to ("update"); null = not saved there yet. */
+      accountProjectId: g?.projectState?.mataProjectId ?? null,
       device: g?.device ?? null,
       programMode: g?.programMode ?? null,
       editingTarget: vm()?.editingTarget?.getName() ?? null,
@@ -246,6 +414,6 @@ export function installHelper(): boolean {
     };
   }
 
-  w.__vinci = { findStore, gui, vm, catalog, snapshot, insertXml, deleteScript, clearScripts, ensureVariables, saveSb3, loadSb3, robot, status };
+  w.__vinci = { version: VERSION, findStore, gui, vm, catalog, extensions, loadExtension, saveToAccount, reuseGrantedSerialPort, snapshot, insertXml, deleteScript, clearScripts, ensureVariables, saveSb3, loadSb3, robot, status };
   return true;
 }

@@ -4,7 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { mkdir, readFile, writeFile, access } from "node:fs/promises";
 import path from "node:path";
-import { describeBlock } from "./catalog.js";
+import { describeBlock, EXTENSIONS, extensionOf, type BlockInfo, type Catalog } from "./catalog.js";
 import { Editor } from "./editor.js";
 import { ScriptError, type Script } from "./script.js";
 import { VinciSession } from "./session.js";
@@ -14,16 +14,20 @@ const INSTRUCTIONS = `Controls the VinciBot block editor at vinci.matatastudio.c
 Workflow: call list_blocks (no args) for the block index, list_blocks with a category for argument details, then write programs with add_script or set_project, and read them back with get_project.
 A script is an array of blocks run top to bottom; a block is {"op": "<opcode>", "args": {...}}. Value args take a literal or a reporter block object; statement args (SUBSTACK, SUBSTACK2) take a nested array of blocks. Missing args use defaults.
 Robot programs start with a hat block such as matatacarEvents_whenRobotStart.
-To run on the robot: connect_robot (the user picks the device in the browser), then upload_program.`;
+Extensions (MOTOR = legoMotor, IR Remote = irc, TinyML = teachableMachine, IoT = iot, servos, sensors...) add blocks: they load automatically when a script uses their opcodes, and list_blocks with category=<extension id> loads one and shows its blocks.
+My Blocks: a script starting with {"op":"procedures_definition","args":{"PROCCODE":"shoot %s","ARGUMENTS":["power"]}} defines a block; call it with {"op":"procedures_call","args":{"PROCCODE":"shoot %s","INPUTS":[80]}}; inside the definition read an argument with {"op":"argument_reporter_string_number","args":{"VALUE":"power"}} (%b arguments: argument_reporter_boolean).
+open_sb3 also opens the site's .mc project files (e.g. the official tutorial programs).
+To run on the robot: upload_program (it asks the user to connect the robot first when needed), or connect_robot then upload_program.`;
 
 const session = new VinciSession();
 const editor = new Editor(session);
-const server = new McpServer({ name: "vincibot", version: "0.1.0" }, { instructions: INSTRUCTIONS });
+const server = new McpServer({ name: "vincibot", version: "0.2.0" }, { instructions: INSTRUCTIONS });
 
 const blockSchema = z
   .object({
     op: z.string().describe("Block opcode from list_blocks, e.g. matatacarMotion_movePosition"),
     args: z.record(z.string(), z.any()).optional().describe("Argument values: literal, reporter block {op,args}, or (statement args) an array of blocks"),
+    comment: z.string().optional().describe("Comment shown beside this block in the editor"),
   })
   .passthrough();
 const scriptSchema = z.array(blockSchema).min(1).describe("Blocks run top to bottom; usually starts with a hat block");
@@ -65,36 +69,74 @@ server.registerTool(
     }),
 );
 
+/**
+ * Blocks of a category: an exact toolbox category name, else an extension id or exact name
+ * (loaded if needed), else a case-insensitive match. So "Motor" is the built-in category
+ * and "MOTOR" or "legoMotor" the MOTOR extension.
+ */
+async function categoryBlocks(name: string): Promise<BlockInfo[]> {
+  const catalog = await editor.catalog();
+  const extBlocks = async (id: string) => {
+    const of = (c: Catalog) => c.blocks.filter((b) => b.opcode.startsWith(`${id}_`));
+    const present = of(catalog);
+    return present.length ? present : of(await editor.loadExtension(EXTENSIONS.find((e) => e.id === id)!));
+  };
+  const lower = name.toLowerCase();
+  const exact = catalog.blocks.filter((b) => b.category === name);
+  if (exact.length) return exact;
+  const ext = EXTENSIONS.find((e) => e.id.toLowerCase() === lower || e.name === name);
+  if (ext) return extBlocks(ext.id);
+  const loose = catalog.blocks.filter((b) => b.category.toLowerCase() === lower);
+  if (loose.length) return loose;
+  const byName = EXTENSIONS.find((e) => e.name.toLowerCase() === lower);
+  return byName ? extBlocks(byName.id) : [];
+}
+
 server.registerTool(
   "list_blocks",
   {
     description:
-      "List available blocks. Without arguments: compact index of every opcode by category. With category (e.g. Motion, Light, Control) or opcode: full argument details (types, menu values, defaults).",
+      "List available blocks. Without arguments: compact index of every opcode by category, plus the extensions that can be added. With category (e.g. Motion, Light, Control, My Blocks, or an extension id such as legoMotor, which loads it) or opcode: full argument details (types, menu values, defaults).",
     inputSchema: {
-      category: z.string().optional().describe("Category name, e.g. Events, Motion, Motor, Effect, Light, Sound, Music, Sensors, Control, Operators, Variables"),
+      category: z
+        .string()
+        .optional()
+        .describe(
+          "Category name (Events, Motion, Motor, Effect, Light, Sound, Music, Sensors, Control, Operators, Variables, My Blocks) or an extension id/name (legoMotor, irc, teachableMachine, iot, ...)",
+        ),
       opcode: z.string().optional().describe("A single opcode to describe"),
     },
   },
   ({ category, opcode }) =>
     run(async () => {
-      const catalog = await editor.catalog();
-      if (opcode || category) {
-        const blocks = catalog.blocks.filter((b) =>
-          opcode ? b.opcode === opcode : b.category.toLowerCase() === category!.toLowerCase(),
-        );
+      if (opcode) {
+        let catalog = await editor.catalog();
+        const ext = extensionOf(opcode);
+        if (ext && !catalog.blocks.some((b) => b.opcode === opcode)) catalog = await editor.loadExtension(ext);
+        const block = catalog.blocks.find((b) => b.opcode === opcode);
+        if (!block) throw new Error(`Unknown opcode ${opcode}`);
+        return { content: [{ type: "text", text: describeBlock(block) }] };
+      }
+      if (category) {
+        const blocks = await categoryBlocks(category);
         if (!blocks.length) {
-          const cats = [...new Set(catalog.blocks.map((b) => b.category))].join(", ");
-          throw new Error(opcode ? `Unknown opcode ${opcode}` : `Unknown category ${category}. Categories: ${cats}`);
+          const cats = [...new Set((await editor.catalog()).blocks.map((b) => b.category))].join(", ");
+          throw new Error(`Unknown category ${category}. Categories: ${cats}. Extensions: ${EXTENSIONS.map((e) => e.id).join(", ")}`);
         }
         return { content: [{ type: "text", text: blocks.map(describeBlock).join("\n") }] };
       }
+      const [catalog, loaded] = await Promise.all([editor.catalog(), editor.loadedExtensions()]);
       const byCategory = new Map<string, string[]>();
       for (const b of catalog.blocks) {
         const list = byCategory.get(b.category) ?? [];
         list.push(`  ${b.opcode} [${b.shape}] ${b.text}`);
         byCategory.set(b.category, list);
       }
-      const text = [...byCategory].map(([cat, lines]) => `${cat}:\n${lines.join("\n")}`).join("\n");
+      const extensions = EXTENSIONS.map((e) => `  ${e.id} (${e.name}): ${e.description}${loaded.includes(e.id) ? " [loaded]" : ""}`);
+      const text = [
+        ...[...byCategory].map(([cat, lines]) => `${cat}:\n${lines.join("\n")}`),
+        `Extensions (loaded automatically when a script uses their opcodes; list_blocks category=<id> loads one and lists its blocks):\n${extensions.join("\n")}`,
+      ].join("\n");
       return { content: [{ type: "text", text }] };
     }),
 );
@@ -108,10 +150,16 @@ server.registerTool(
 server.registerTool(
   "add_script",
   {
-    description: "Validate and add a script to the editor. Variables referenced by name are created. Returns the script as stored (with its id).",
+    description:
+      "Validate and add a script to the editor. Variables referenced by name are created and extensions whose blocks it uses are loaded. Returns the script as stored (with its id).",
     inputSchema: { script: scriptSchema, x: z.number().optional(), y: z.number().optional() },
   },
-  ({ script, x, y }) => run(async () => json(await editor.addScript(script as Script, x, y))),
+  ({ script, x, y }) =>
+    run(async () => {
+      const scripts = [script as Script];
+      const [added] = await editor.insert(await editor.prepare(scripts), scripts, x, y);
+      return json(added);
+    }),
 );
 
 server.registerTool(
@@ -124,15 +172,20 @@ server.registerTool(
     run(async () => {
       const existing = (await editor.project()).scripts.find((s) => s.id === id);
       if (!existing) throw new Error(`No script with id ${id} (call get_project for current ids)`);
-      await editor.validate(script as Script);
-      await editor.deleteScript(id);
-      return json(await editor.addScript(script as Script, existing.x, existing.y));
+      const scripts = [script as Script];
+      const prepared = await editor.prepare(scripts, [id]); // checks that calls elsewhere stay bound
+      await editor.deleteScript(id, true);
+      const [added] = await editor.insert(prepared, scripts, existing.x, existing.y);
+      return json(added);
     }),
 );
 
 server.registerTool(
   "delete_script",
-  { description: "Delete a script by id (from get_project).", inputSchema: { id: z.string() } },
+  {
+    description: "Delete a script by id (from get_project). A My Blocks definition that other scripts still call is refused.",
+    inputSchema: { id: z.string() },
+  },
   ({ id }) =>
     run(async () => {
       await editor.deleteScript(id);
@@ -149,37 +202,31 @@ server.registerTool(
 server.registerTool(
   "set_project",
   {
-    description: "Replace the whole program: validates every script first, then clears the editor and adds them in order.",
+    description:
+      "Replace the whole program: validates every script first (My Blocks may be defined in one script and called from others), then clears the editor and adds them in order.",
     inputSchema: { scripts: z.array(scriptSchema).min(1) },
   },
   ({ scripts }) =>
     run(async () => {
-      const problems: string[] = [];
-      for (const [i, s] of scripts.entries()) {
-        try {
-          await editor.validate(s as Script);
-        } catch (e) {
-          if (!(e instanceof ScriptError)) throw e;
-          problems.push(...e.problems.map((p) => `scripts[${i}] ${p}`));
-        }
-      }
-      if (problems.length) throw new ScriptError(problems);
+      const list = scripts as Script[];
+      const prepared = await editor.prepare(list, "all");
       await editor.clear();
-      const added = [];
-      for (const s of scripts) added.push(await editor.addScript(s as Script));
-      return json(added);
+      return json(await editor.insert(prepared, list));
     }),
 );
 
 server.registerTool(
   "save_sb3",
   {
-    description: "Save the program as a .sb3 file on this computer (opens later with open_sb3 or the site's File menu).",
-    inputSchema: { path: z.string().describe("File path ending in .sb3; relative paths resolve from the server's working directory"), overwrite: z.boolean().optional() },
+    description: "Save the program as a .sb3 (or the site's .mc) file on this computer (opens later with open_sb3 or the site's File menu).",
+    inputSchema: {
+      path: z.string().describe("File path ending in .sb3 or .mc; relative paths resolve from the server's working directory"),
+      overwrite: z.boolean().optional(),
+    },
   },
   ({ path: p, overwrite }) =>
     run(async () => {
-      if (!p.toLowerCase().endsWith(".sb3")) throw new Error("path must end with .sb3");
+      if (!/\.(sb3|mc)$/i.test(p)) throw new Error("path must end with .sb3 or .mc");
       const file = resolvePath(p);
       if (!overwrite && (await access(file).then(() => true, () => false))) throw new Error(`${file} exists; pass overwrite: true to replace it`);
       const base64 = await session.call<string>("saveSb3");
@@ -192,7 +239,10 @@ server.registerTool(
 
 server.registerTool(
   "open_sb3",
-  { description: "Load a .sb3 file into the editor (replaces the current program) and return its scripts.", inputSchema: { path: z.string() } },
+  {
+    description: "Load a .sb3 or .mc project file into the editor (replaces the current program and loads the extensions it uses) and return its scripts.",
+    inputSchema: { path: z.string() },
+  },
   ({ path: p }) =>
     run(async () => {
       const file = resolvePath(p);
@@ -202,26 +252,114 @@ server.registerTool(
     }),
 );
 
+/** The site's own project-name rule (menu bar checkProjectName); it rejects other names silently. */
+const NAME_FORBIDDEN = /[`~!@#$%^&*\-+=<>?:"{}|.,/;'\\[\]·~！@#￥%……&*——\-+={}|《》？：“”【】、；‘’，。、]/;
+
+server.registerTool(
+  "save_to_account",
+  {
+    description:
+      'Save the open program to the signed-in user\'s account on vinci.matatastudio.com ("My Projects"), using the editor\'s own Save. mode "new" (default) always creates a new project; "update" overwrites the account project the editor is linked to (status.accountProjectId), or the one given by projectId (an id returned by an earlier save). The user must be signed in in that browser.',
+    inputSchema: {
+      title: z.string().describe("Project name: 1-30 characters, letters, digits and spaces only (no - . , : / or other symbols)"),
+      mode: z.enum(["new", "update"]).default("new"),
+      projectId: z.number().int().positive().optional().describe('With mode "update": the account project to overwrite'),
+    },
+  },
+  ({ title, mode, projectId }) =>
+    run(async () => {
+      const name = title.trim();
+      if (!name || name.length > 30 || NAME_FORBIDDEN.test(name))
+        throw new Error(`Invalid project name "${title}": the site accepts 1-30 characters without symbols such as - . , : / etc.`);
+      if (projectId && mode !== "update") throw new Error('projectId is only used with mode "update"');
+      return json(await session.call("saveToAccount", name, mode, projectId));
+    }),
+);
+
+type Via = "ble" | "usb";
+
+/**
+ * Ask the user, through the client (MCP elicitation), whether to connect the robot now and over
+ * which link. Returns the link, null when the user declines, undefined when the client cannot ask.
+ */
+async function askToConnect(reason: string, via: Via): Promise<Via | null | undefined> {
+  if (!server.server.getClientCapabilities()?.elicitation) return undefined;
+  const answer = await server.server.elicitInput({
+    message: `${reason}Connect the VinciBot now? Plug it in with the USB cable or turn it on for Bluetooth; the robot is picked in the browser automatically.`,
+    requestedSchema: {
+      type: "object",
+      properties: { via: { type: "string", title: "Connection", enum: ["usb", "ble"], enumNames: ["USB cable", "Bluetooth"], default: via } },
+      required: ["via"],
+    },
+  });
+  if (answer.action !== "accept") return null;
+  return answer.content?.via === "ble" || answer.content?.via === "usb" ? answer.content.via : via;
+}
+
+/** Before an action that needs the robot: if it is not connected, ask the user and connect. Returns the connect result, or null when nothing was done. */
+async function connectIfNeeded(reason: string): Promise<object | null> {
+  const robot = await session.call<{ connected: boolean }>("robot");
+  if (robot.connected) return null;
+  const via = await askToConnect(reason, "usb");
+  if (via === undefined) return null; // the client cannot ask: the action reports the missing robot itself
+  if (via === null) throw new Error("The robot is not connected and the user chose not to connect it now");
+  const result = (await robotAction(session, { kind: "connect", via, timeoutSeconds: 90 })) as { connected: boolean; note?: string };
+  if (!result.connected) throw new Error(`Could not connect the robot: ${result.note ?? "unknown reason"}`);
+  return result;
+}
+
 server.registerTool(
   "connect_robot",
   {
     description:
-      "Start connecting to the VinciBot via Bluetooth or USB. The user must pick the robot in the device chooser shown in the browser window; waits up to timeoutSeconds for the connection.",
-    inputSchema: { via: z.enum(["ble", "usb"]).default("ble"), timeoutSeconds: z.number().min(5).max(180).default(60) },
+      "Connect the VinciBot over USB or Bluetooth. Unless ask is false, the user is first asked (in the client) whether to connect and over which link. The robot is then picked in the browser's device chooser automatically: by name over Bluetooth, and over USB once the user has granted its port to the site (the very first USB connect still needs the user to pick the port). Waits up to timeoutSeconds.",
+    inputSchema: {
+      via: z.enum(["ble", "usb"]).default("usb"),
+      timeoutSeconds: z.number().min(5).max(180).default(60),
+      ask: z.boolean().default(true).describe("Ask the user to confirm before connecting (skipped when the client cannot ask)"),
+    },
   },
-  ({ via, timeoutSeconds }) => run(async () => json(await robotAction(session, { kind: "connect", via, timeoutSeconds }))),
+  ({ via, timeoutSeconds, ask }) =>
+    run(async () => {
+      const robot = await session.call<{ connected: boolean }>("robot");
+      if (robot.connected) return json({ connected: true, note: "Already connected" });
+      let link: Via = via;
+      if (ask) {
+        const answer = await askToConnect("", via);
+        if (answer === null) return json({ connected: false, note: "The user chose not to connect" });
+        if (answer) link = answer;
+      }
+      return json(await robotAction(session, { kind: "connect", via: link, timeoutSeconds }));
+    }),
 );
 
 server.registerTool(
   "upload_program",
-  { description: "Upload the current program to the connected robot using the editor's upload button, and report what the editor showed.", inputSchema: {} },
-  () => run(async () => json(await robotAction(session, { kind: "upload" }))),
+  {
+    description:
+      "Upload the current program to the robot using the editor's upload button, and report what the editor showed. If the robot is not connected, the user is asked whether to connect it first (when the client can ask).",
+    inputSchema: {},
+  },
+  () =>
+    run(async () => {
+      const connected = await connectIfNeeded("Uploading needs the robot. ");
+      const result = await robotAction(session, { kind: "upload" });
+      return json(connected ? { connectedFirst: connected, ...result } : result);
+    }),
 );
 
 server.registerTool(
   "run_program",
-  { description: "Press the editor's start (play) button.", inputSchema: {} },
-  () => run(async () => json(await robotAction(session, { kind: "start" }))),
+  {
+    description: "Press the editor's start (play) button. If the robot is not connected, the user is asked whether to connect it first (when the client can ask).",
+    inputSchema: {},
+  },
+  () =>
+    run(async () => {
+      const connected = await connectIfNeeded("Running needs the robot. ");
+      const result = await robotAction(session, { kind: "start" });
+      return json(connected ? { connectedFirst: connected, ...result } : result);
+    }),
 );
 
 server.registerTool(

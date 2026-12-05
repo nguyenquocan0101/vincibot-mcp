@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { withVariableBlocks, type Catalog } from "../src/catalog.js";
+import { withStaticBlocks, type Catalog } from "../src/catalog.js";
 import { collectVariables, compileScript, ScriptError, type Script } from "../src/script.js";
 
-const catalog: Catalog = withVariableBlocks(JSON.parse(readFileSync(new URL("./fixtures/catalog.json", import.meta.url), "utf8")));
+const catalog: Catalog = withStaticBlocks(JSON.parse(readFileSync(new URL("./fixtures/catalog.json", import.meta.url), "utf8")));
 
 const problemsOf = (script: unknown): string[] => {
   try {
@@ -96,7 +96,7 @@ describe("compileScript", () => {
       text: "set laps to 0",
       args: { VARIABLE: { kind: "field", default: "laps", options: [["laps", "laps"]] }, VALUE: { kind: "input", shadowType: "text", shadowField: "TEXT", default: "0" } },
     });
-    const merged = withVariableBlocks(raw);
+    const merged = withStaticBlocks(raw);
     const set = merged.blocks.filter((b) => b.opcode === "data_setvariableto");
     expect(set).toHaveLength(1);
     expect(set[0].args.VARIABLE.kind).toBe("variable");
