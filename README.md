@@ -148,3 +148,7 @@ npm run demo      # re-record docs/assets/demo.mp4, demo.gif and editor.png (use
 ```
 
 Everything that touches the site's internals (Redux store, Scratch VM, ScratchBlocks) lives in `src/page-helper.ts`. If a site update breaks the server, start there.
+
+## License
+
+[MIT](LICENSE)
