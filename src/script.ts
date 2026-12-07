@@ -383,7 +383,7 @@ export function compileScript(script: Script, catalog: Catalog, variableIds: Rec
       problems.push(`${path}.comment: expected text`);
       return xml;
     }
-    const lines = comment.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 34)), 0);
+    const lines = comment.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 28)), 0);
     const height = Math.min(400, Math.max(90, 62 + 22 * lines));
     return xml.replace(/^<block[^>]*>/, (open) => `${open}<comment pinned="true" minimized="false" w="260" h="${height}">${escapeXml(comment)}</comment>`);
   }

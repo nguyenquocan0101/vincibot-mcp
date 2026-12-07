@@ -8,7 +8,7 @@
 export function installHelper(): boolean {
   const w = window as any;
   // Bump when the helper's methods change: a page that outlives a server upgrade keeps the old helper otherwise.
-  const VERSION = 16;
+  const VERSION = 17;
   if (w.__vinci?.version === VERSION) return true;
 
   let cachedStore: any = null;
@@ -207,7 +207,7 @@ export function installHelper(): boolean {
     return bottom;
   }
 
-  function insertXml(xml: string, x?: number, y?: number): string[] {
+  async function insertXml(xml: string, x?: number, y?: number): Promise<string[]> {
     requireReady();
     const dom = SB().Xml.textToDom(xml);
     const posY = y ?? nextFreeY();
@@ -225,6 +225,9 @@ export function installHelper(): boolean {
         .getDescendants(false)
         .filter((b: any) => b.comment && b.comment.id && !known[b.comment.id])
         .sort((a: any, b: any) => a.getRelativeToSurfaceXY().y - b.getRelativeToSurfaceXY().y);
+      // Comment text areas are created on the next animation frame; a hidden tab may never
+      // paint, so wait a bounded time and keep the estimated heights if they are still missing.
+      if (commented.length) await new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 300); });
       const column = top.getRelativeToSurfaceXY().x + top.getHeightWidth().width + 40;
       let nextY = -Infinity;
       for (const block of commented) {
@@ -233,7 +236,14 @@ export function installHelper(): boolean {
         // Without this flag cleared, the comment re-places itself beside its block when it is first shown.
         comment.needsAutoPositioning_ = false;
         if (typeof comment.moveTo === "function") comment.moveTo(column, y);
-        nextY = y + (comment.getHeightWidth?.().height ?? 90) + 12;
+        // The height from XML is an estimate; grow the bubble until its rendered text fits.
+        const area = comment.textarea_ as HTMLTextAreaElement | undefined;
+        const hidden = area ? area.scrollHeight - area.clientHeight : 0;
+        if (hidden > 0 && typeof comment.setSize === "function") {
+          const size = comment.getHeightWidth();
+          comment.setSize(size.width, size.height + hidden + 4);
+        }
+        nextY =y + (comment.getHeightWidth?.().height ?? 90) + 12;
         SB().Events.fire(new (SB().Events.CommentCreate)(comment));
       }
     }
