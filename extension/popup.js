@@ -1,18 +1,22 @@
 const $ = (id) => document.getElementById(id);
 const EDITOR_URL = "https://vinci.matatastudio.com/";
 
+// [dot class, status, hint (HTML)] per state of the connection to the MCP server.
 const SOCKET_TEXT = {
-  connected: ["on", "Connected"],
-  connecting: ["wait", "Looking for the server…"],
-  disconnected: ["off", "Not running: start your agent with VINCI_BROWSER=extension"],
+  connected: ["on", "Connected", ""],
+  connecting: ["wait", "Looking for the server…", ""],
+  disconnected: ["off", "Not running", "Start your agent with <code>VINCI_BROWSER=extension</code>"],
 };
 
 async function refresh() {
   const s = await chrome.runtime.sendMessage({ to: "background", kind: "popup-status" }).catch(() => null);
   if (!s) return;
-  const [cls, text] = SOCKET_TEXT[s.socket] ?? SOCKET_TEXT.disconnected;
+  const [cls, text, hint] = SOCKET_TEXT[s.socket] ?? SOCKET_TEXT.disconnected;
   $("server-dot").className = `dot ${cls}`;
-  $("server-text").textContent = s.socket === "connected" ? `${text} · port ${s.port}` : text;
+  $("server-text").textContent = text;
+  const detail = s.socket === "connected" ? `Port ${s.port}` : hint;
+  $("server-hint").innerHTML = detail;
+  $("server-hint").hidden = !detail;
   $("tab-dot").className = `dot ${s.tab ? "on" : ""}`;
   $("tab-text").textContent = s.tab ? s.tab.title || s.tab.url : "Not in use";
   $("tab-text").title = s.tab ? s.tab.url : "";
@@ -30,6 +34,15 @@ $("open").addEventListener("click", async () => {
   }
   window.close();
 });
+
+// Popup links (mailto: especially) do not navigate on their own: open them as tabs.
+for (const link of document.querySelectorAll("a[data-open]")) {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    chrome.tabs.create({ url: link.href });
+    window.close();
+  });
+}
 
 $("reconnect").addEventListener("click", () => {
   chrome.runtime.sendMessage({ to: "background", kind: "popup-reconnect" });

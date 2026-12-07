@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "VinciBot MCP Bridge",
   "short_name": "VinciBot MCP",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Lets the vincibot-mcp server (Claude, Codex and other AI agents) work in your VinciBot editor tab. Unofficial; not made by Matatalab.",
   "minimum_chrome_version": "109",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqr/2hPmINi5LEjhaQGNkdaPj85WZtDu1gDY5zuMjGHFQ6ECFUh4+/VOmVK8IBy1/6mr1qjbSuTDzYvZP2xr4t8V5zqkDmAPFFfKwVr1I9+PY1yeu9Vsq3Wvq1z6iW780y41u4gm10BJFO+ZZA685YdITRWpGIJ4oYD1/vRGYUXfnEmZQDksY8mp57PZQtseTgZLbaPrTD6EHmmgCh+Pty9jP7wxnFjHv6d8cIN49GzOEBnOPesrPUJX7D/48Dpbc49HvkaZ7DIBXfo2+S47Ak4XDUQrc38Yek5ZVaZq80PtEJOpoRaI+QCRqJOBCYmYfoMl2wR/+F0nGe7tF9upWhQIDAQAB",
