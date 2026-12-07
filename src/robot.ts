@@ -1,4 +1,4 @@
-import type { CDPSession, Page } from "playwright";
+import { sleep, type CdpChannel, type EditorPage } from "./editor-page.js";
 import type { VinciSession } from "./session.js";
 
 /** Robots advertise themselves as "VinciBot…" over Bluetooth. */
@@ -9,9 +9,9 @@ const ROBOT_NAME = /^VinciBot/i;
  * device named VinciBot… through CDP's DeviceAccess domain; over USB reuse the robot's port if
  * the user granted it to the site before (the first time the user still picks it once).
  */
-async function autoPickDevice(page: Page, session: VinciSession, via: "ble" | "usb") {
+async function autoPickDevice(page: EditorPage, session: VinciSession, via: "ble" | "usb") {
   let picked: string | null = null;
-  let cdp: CDPSession | null = null;
+  let cdp: CdpChannel | null = null;
   const onPrompt = (event: { id: string; devices: Array<{ id: string; name: string }> }) => {
     const robot = event.devices.find((d) => ROBOT_NAME.test(d.name));
     if (!robot || picked) return; // the event repeats as more devices are found
@@ -21,7 +21,7 @@ async function autoPickDevice(page: Page, session: VinciSession, via: "ble" | "u
     });
   };
   try {
-    cdp = await page.context().newCDPSession(page);
+    cdp = await page.cdp();
     await cdp.send("DeviceAccess.enable");
     cdp.on("DeviceAccess.deviceRequestPrompted", onPrompt);
   } catch {
@@ -36,7 +36,7 @@ async function autoPickDevice(page: Page, session: VinciSession, via: "ble" | "u
       if (cdp) {
         cdp.off("DeviceAccess.deviceRequestPrompted", onPrompt);
         await cdp.send("DeviceAccess.disable").catch(() => {});
-        await cdp.detach().catch(() => {});
+        await cdp.close().catch(() => {});
       }
     },
   };
@@ -74,7 +74,7 @@ export async function robotAction(session: VinciSession, action: RobotAction) {
   const state = () => session.call<RobotState>("robot");
   /** Text of the site's open modal dialogs (they block every button behind them). */
   const dialogs = () =>
-    page.evaluate(() =>
+    page.evaluate<string[]>(() =>
       Array.from(document.querySelectorAll(".ReactModal__Content"))
         .map((m) => (m as HTMLElement).innerText.replace(/\s+/g, " ").trim())
         .filter(Boolean),
@@ -82,9 +82,8 @@ export async function robotAction(session: VinciSession, action: RobotAction) {
   const click = async (selector: string) => {
     const open = await dialogs();
     if (open.length) throw new Error(`A dialog is open in the editor and blocks the buttons: "${open.join(" | ")}". Ask the user to handle or close it, or use the screenshot tool.`);
-    const button = page.locator(selector).first();
-    if (!(await button.isVisible())) throw new Error(`Editor button not found (${selector}); the site layout may have changed`);
-    await button.click({ timeout: 5000 });
+    if (!(await page.isVisible(selector))) throw new Error(`Editor button not found (${selector}); the site layout may have changed`);
+    await page.click(selector);
   };
 
   switch (action.kind) {
@@ -92,13 +91,13 @@ export async function robotAction(session: VinciSession, action: RobotAction) {
       if ((await state()).connected) return { connected: true, note: "Already connected" };
       await page.bringToFront();
       // The BLE button is transparent and stacked under the link icon until the menu is expanded.
-      const collapsed = await page
-        .locator(SELECTORS.ble)
-        .first()
-        .evaluate((el) => getComputedStyle(el).opacity === "0");
+      const collapsed = await page.evaluate<boolean>((sel: string) => {
+        const el = document.querySelector(sel);
+        return !!el && getComputedStyle(el).opacity === "0";
+      }, SELECTORS.ble);
       if (collapsed) {
         await click(SELECTORS.connectMenu);
-        await page.waitForTimeout(600); // slide-out animation
+        await sleep(600); // slide-out animation
       }
       const picker = await autoPickDevice(page, session, action.via);
       try {
@@ -108,7 +107,7 @@ export async function robotAction(session: VinciSession, action: RobotAction) {
         while (Date.now() < deadline) {
           const s = await state();
           if (s.connected) return { connected: true, firmware: s.firmware, device: picker.picked() ?? (action.via === "usb" ? "USB" : undefined) };
-          await page.waitForTimeout(1000);
+          await sleep(1000);
         }
       } finally {
         await picker.dispose();
@@ -138,7 +137,7 @@ export async function robotAction(session: VinciSession, action: RobotAction) {
       const deadline = Date.now() + UPLOAD_WATCH_MS;
       let quietSince = Date.now();
       while (Date.now() < deadline) {
-        await page.waitForTimeout(500);
+        await sleep(500);
         const s = await state();
         const busy = s.openModals.length > 0;
         s.openModals.forEach((m) => seenModals.add(m));
@@ -158,7 +157,7 @@ export async function robotAction(session: VinciSession, action: RobotAction) {
     case "start":
     case "stop":
       await click(SELECTORS[action.kind]);
-      await page.waitForTimeout(800);
+      await sleep(800);
       return { clicked: action.kind, robot: await state(), dialogs: await dialogs() };
   }
 }

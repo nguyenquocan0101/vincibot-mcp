@@ -8,7 +8,7 @@
 export function installHelper(): boolean {
   const w = window as any;
   // Bump when the helper's methods change: a page that outlives a server upgrade keeps the old helper otherwise.
-  const VERSION = 17;
+  const VERSION = 18;
   if (w.__vinci?.version === VERSION) return true;
 
   let cachedStore: any = null;
@@ -411,7 +411,7 @@ export function installHelper(): boolean {
     const g = gui();
     return {
       robot: robot(),
-      ready: !!(vm() && ws()),
+      ready: !!(vm() && ws() && vm().editingTarget),
       crashed: /something went wrong/i.test(document.body.innerText),
       projectTitle: g?.projectTitle ?? null,
       signedIn: g?.userState?.loginState === "LOGGED",

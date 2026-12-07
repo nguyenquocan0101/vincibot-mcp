@@ -1,4 +1,4 @@
-import type { Page } from "playwright";
+import type { EditorPage } from "./editor-page.js";
 import { EXTENSIONS, extensionOf, withStaticBlocks, type Catalog, type ExtensionInfo } from "./catalog.js";
 import {
   collectOpcodes,
@@ -38,7 +38,7 @@ interface Prepared {
 
 /** High-level editor operations used by the MCP tools. */
 export class Editor {
-  private catalogCache: { page: Page; extensions: string; catalog: Catalog } | null = null;
+  private catalogCache: { page: EditorPage; extensions: string; catalog: Catalog } | null = null;
 
   constructor(readonly session: VinciSession) {}
 
@@ -56,7 +56,7 @@ export class Editor {
       if (pending) return catalog;
       this.catalogCache = { page, extensions, catalog };
       // A reload or navigation can change the toolbox (e.g. another device selected).
-      page.once("framenavigated", () => {
+      page.onceNavigated(() => {
         if (this.catalogCache?.page === page) this.catalogCache = null;
       });
     }

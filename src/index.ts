@@ -57,7 +57,7 @@ server.registerTool(
       "Attach to the user's open browser (Chrome/Edge with remote debugging allowed), open the Vinci editor tab if needed, and report its state: browser, ready, device, project title, script count, robot connection. Errors explain what the user must do when no browser can be reached.",
     inputSchema: {},
   },
-  () => run(async () => json({ ...(await session.call<object>("status")), browser: session.attachedTo })),
+  () => run(async () => json({ ...(await session.call<object>("status")), browser: session.attachedTo, browserMode: session.mode })),
 );
 
 server.registerTool(
@@ -66,7 +66,7 @@ server.registerTool(
   () =>
     run(async () => {
       const page = await session.getPage();
-      const data = (await page.screenshot({ type: "jpeg", quality: 70 })).toString("base64");
+      const data = (await page.screenshotJpeg(70)).toString("base64");
       return { content: [{ type: "image", data, mimeType: "image/jpeg" }] };
     }),
 );
