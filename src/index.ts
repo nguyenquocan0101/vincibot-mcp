@@ -9,7 +9,6 @@ import { Editor } from "./editor.js";
 import { ScriptError, type Script } from "./script.js";
 import { VinciSession } from "./session.js";
 import { robotAction } from "./robot.js";
-import { TOOL_ANNOTATIONS } from "./tool-annotations.js";
 
 const INSTRUCTIONS = `Controls the VinciBot block editor at vinci.matatastudio.com in a browser: by default the one the user already has open; VINCI_BROWSER=launch makes the server open its own, and VINCI_BROWSER=extension goes through the VinciBot MCP Bridge extension. If a tool reports that no browser is reachable, relay the steps it gives to the user.
 Workflow: call list_blocks (no args) for the block index, list_blocks with a category for argument details, then write programs with add_script or set_project, and read them back with get_project.
@@ -52,7 +51,8 @@ const resolvePath = (p: string) => path.resolve(process.cwd(), p);
 server.registerTool(
   "status",
   {
-    annotations: TOOL_ANNOTATIONS.status,
+    // Reads editor state; opens the editor tab if none is open, which changes no user data.
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     description:
       "Reach the Vinci editor (attach to the user's browser, launch one, or go through the bridge extension, per VINCI_BROWSER), open the editor tab if needed, and report its state: browser and mode, ready, device, project title, script count, robot connection. Errors explain what the user must do when no browser can be reached.",
     inputSchema: {},
@@ -62,7 +62,7 @@ server.registerTool(
 
 server.registerTool(
   "screenshot",
-  { annotations: TOOL_ANNOTATIONS.screenshot, description: "Screenshot of the editor window, to visually check blocks or dialogs.", inputSchema: {} },
+  { annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }, description: "Screenshot of the editor window, to visually check blocks or dialogs.", inputSchema: {} },
   () =>
     run(async () => {
       const page = await session.getPage();
@@ -97,7 +97,8 @@ async function categoryBlocks(name: string): Promise<BlockInfo[]> {
 server.registerTool(
   "list_blocks",
   {
-    annotations: TOOL_ANNOTATIONS.list_blocks,
+    // Asking for an extension's blocks loads that extension into the editor.
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     description:
       "List available blocks. Without arguments: compact index of every opcode by category, plus the extensions that can be added. With category (e.g. Motion, Light, Control, My Blocks, or an extension id such as legoMotor, which loads it) or opcode: full argument details (types, menu values, defaults).",
     inputSchema: {
@@ -146,14 +147,15 @@ server.registerTool(
 
 server.registerTool(
   "get_project",
-  { annotations: TOOL_ANNOTATIONS.get_project, description: "Read the open program: variables and every script (with id and position) in the script format.", inputSchema: {} },
+  { annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }, description: "Read the open program: variables and every script (with id and position) in the script format.", inputSchema: {} },
   () => run(async () => json(await editor.project())),
 );
 
 server.registerTool(
   "add_script",
   {
-    annotations: TOOL_ANNOTATIONS.add_script,
+    // Each call adds another script.
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     description:
       "Validate and add a script to the editor. Variables referenced by name are created and extensions whose blocks it uses are loaded. Returns the script as stored (with its id).",
     inputSchema: { script: scriptSchema, x: z.number().optional(), y: z.number().optional() },
@@ -169,7 +171,7 @@ server.registerTool(
 server.registerTool(
   "replace_script",
   {
-    annotations: TOOL_ANNOTATIONS.replace_script,
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     description: "Replace an existing script (by id from get_project) with a new one at the same position.",
     inputSchema: { id: z.string(), script: scriptSchema },
   },
@@ -188,7 +190,7 @@ server.registerTool(
 server.registerTool(
   "delete_script",
   {
-    annotations: TOOL_ANNOTATIONS.delete_script,
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     description: "Delete a script by id (from get_project). A My Blocks definition that other scripts still call is refused.",
     inputSchema: { id: z.string() },
   },
@@ -201,14 +203,14 @@ server.registerTool(
 
 server.registerTool(
   "clear_project",
-  { annotations: TOOL_ANNOTATIONS.clear_project, description: "Delete every script in the editor. Variables are kept.", inputSchema: {} },
+  { annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true }, description: "Delete every script in the editor. Variables are kept.", inputSchema: {} },
   () => run(async () => json({ deletedScripts: await editor.clear() })),
 );
 
 server.registerTool(
   "set_project",
   {
-    annotations: TOOL_ANNOTATIONS.set_project,
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     description:
       "Replace the whole program: validates every script first (My Blocks may be defined in one script and called from others), then clears the editor and adds them in order.",
     inputSchema: { scripts: z.array(scriptSchema).min(1) },
@@ -225,7 +227,8 @@ server.registerTool(
 server.registerTool(
   "save_sb3",
   {
-    annotations: TOOL_ANNOTATIONS.save_sb3,
+    // Can overwrite an existing file when asked to.
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     description: "Save the program as a .sb3 (or the site's .mc) file on this computer (opens later with open_sb3 or the site's File menu).",
     inputSchema: {
       path: z.string().describe("File path ending in .sb3 or .mc; relative paths resolve from the server's working directory"),
@@ -248,7 +251,8 @@ server.registerTool(
 server.registerTool(
   "open_sb3",
   {
-    annotations: TOOL_ANNOTATIONS.open_sb3,
+    // Replaces the program open in the editor.
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     description: "Load a .sb3 or .mc project file into the editor (replaces the current program and loads the extensions it uses) and return its scripts.",
     inputSchema: { path: z.string() },
   },
@@ -267,7 +271,8 @@ const NAME_FORBIDDEN = /[`~!@#$%^&*\-+=<>?:"{}|.,/;'\\[\]·~！@#￥%……&*—
 server.registerTool(
   "save_to_account",
   {
-    annotations: TOOL_ANNOTATIONS.save_to_account,
+    // "update" overwrites an account project; "new" creates one more project on every call.
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
     description:
       'Save the open program to the signed-in user\'s account on vinci.matatastudio.com ("My Projects"), using the editor\'s own Save. mode "new" (default) always creates a new project; "update" overwrites the account project the editor is linked to (status.accountProjectId), or the one given by projectId (an id returned by an earlier save). The user must be signed in in that browser.',
     inputSchema: {
@@ -321,7 +326,7 @@ async function connectIfNeeded(reason: string): Promise<object | null> {
 server.registerTool(
   "connect_robot",
   {
-    annotations: TOOL_ANNOTATIONS.connect_robot,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     description:
       "Connect the VinciBot over USB or Bluetooth. Unless ask is false, the user is first asked (in the client) whether to connect and over which link. The robot is then picked in the browser's device chooser automatically: by name over Bluetooth, and over USB once the user has granted its port to the site (the very first USB connect still needs the user to pick the port). Waits up to timeoutSeconds.",
     inputSchema: {
@@ -347,7 +352,8 @@ server.registerTool(
 server.registerTool(
   "upload_program",
   {
-    annotations: TOOL_ANNOTATIONS.upload_program,
+    // Replaces the program stored on the robot.
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     description:
       "Upload the current program to the robot using the editor's upload button, and report what the editor showed. If the robot is not connected, the user is asked whether to connect it first (when the client can ask).",
     inputSchema: {},
@@ -363,7 +369,8 @@ server.registerTool(
 server.registerTool(
   "run_program",
   {
-    annotations: TOOL_ANNOTATIONS.run_program,
+    // Pressing start again restarts the program.
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     description: "Press the editor's start (play) button. If the robot is not connected, the user is asked whether to connect it first (when the client can ask).",
     inputSchema: {},
   },
@@ -377,7 +384,7 @@ server.registerTool(
 
 server.registerTool(
   "stop_program",
-  { annotations: TOOL_ANNOTATIONS.stop_program, description: "Press the editor's stop button.", inputSchema: {} },
+  { annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }, description: "Press the editor's stop button.", inputSchema: {} },
   () => run(async () => json(await robotAction(session, { kind: "stop" }))),
 );
 

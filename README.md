@@ -190,6 +190,8 @@ What the editor looks like after the demo's two calls (`set_project` with a squa
 | `VINCI_PROFILE_DIR` | `~/.vincibot-mcp/browser-profile` | Profile folder for launch mode |
 | `VINCI_BROWSER_CHANNEL` | tries `chrome`, `msedge`, `chromium` | Browser to start in launch mode |
 | `VINCI_EXTENSION_PORT` | `47821` | Loopback port the extension connects to |
+| `VINCI_EXTENSION_ORIGIN` | — | One more extension origin to accept (`chrome-extension://<id>`), for a copy of the extension packed with its own key |
+| `XDG_CONFIG_HOME` | `~/.config` | Linux only: where to look for Chrome/Edge/Chromium profiles in attach mode |
 
 ## Status
 

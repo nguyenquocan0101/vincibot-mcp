@@ -8,7 +8,6 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { TOOL_ANNOTATIONS } from "../src/tool-annotations.js";
 
 const require = createRequire(import.meta.url);
 const UNREACHABLE = "http://127.0.0.1:9";
@@ -31,6 +30,26 @@ const CALLS: Record<string, Record<string, unknown>> = {
   upload_program: {},
   run_program: {},
   stop_program: {},
+};
+
+// The behaviour hints each tool must declare, all four as explicit booleans.
+const HINTS: Record<string, Record<string, boolean>> = {
+  status: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  screenshot: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  list_blocks: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  get_project: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  add_script: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  replace_script: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+  delete_script: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+  clear_project: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+  set_project: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+  save_sb3: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+  open_sb3: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+  save_to_account: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+  connect_robot: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  upload_program: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+  run_program: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  stop_program: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
 };
 
 let client: Client;
@@ -60,7 +79,7 @@ describe("tool list", () => {
   it("exposes exactly the documented tools", async () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(Object.keys(CALLS).sort());
-    expect(Object.keys(TOOL_ANNOTATIONS).sort()).toEqual(Object.keys(CALLS).sort());
+    expect(Object.keys(HINTS).sort()).toEqual(Object.keys(CALLS).sort());
   });
 
   it("declares all four behaviour hints on every tool, as booleans", async () => {
@@ -70,7 +89,7 @@ describe("tool list", () => {
       for (const hint of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"] as const) {
         expect(typeof a[hint], `${tool.name}.${hint}`).toBe("boolean");
       }
-      expect(a, tool.name).toMatchObject(TOOL_ANNOTATIONS[tool.name as keyof typeof TOOL_ANNOTATIONS]);
+      expect(a, tool.name).toMatchObject(HINTS[tool.name]);
       // A read-only tool cannot also be destructive.
       if (a.readOnlyHint) expect(a.destructiveHint, tool.name).toBe(false);
     }
