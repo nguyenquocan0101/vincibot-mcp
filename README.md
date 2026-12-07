@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <a href="https://m8ven.ai/mcp/nguyenquocan0101/vincibot-mcp?s=readme"><img src="https://m8ven.ai/badge/mcp/nguyenquocan0101/vincibot-mcp" alt="M8ven Score"></a>
+</p>
+
+<p align="center">
   <img src="docs/assets/demo.gif" width="880" alt="Demo: Claude builds a VinciBot program through MCP tool calls">
   <br>
   <sub>Real MCP tool calls against the live editor. <a href="docs/assets/demo.mp4">Watch the full video (MP4, 43 s)</a></sub>
