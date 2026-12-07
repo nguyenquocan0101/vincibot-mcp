@@ -26,7 +26,7 @@ const state = { tabId: null };
 
 async function config() {
   const { port = DEFAULT_PORT } = await chrome.storage.local.get("port");
-  return { port };
+  return { port, version: chrome.runtime.getManifest().version };
 }
 
 async function attachedTab() {

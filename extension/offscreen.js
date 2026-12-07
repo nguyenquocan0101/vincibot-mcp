@@ -1,5 +1,6 @@
 // VinciBot MCP Bridge: offscreen document. Keeps a WebSocket to the local vincibot-mcp server
 // (ws://127.0.0.1:<port>), reconnecting with backoff, and relays its requests to the service worker.
+// Offscreen documents only get chrome.runtime messaging, so the port and version come from the worker.
 
 let socket = null;
 let retry = 1000;
@@ -18,14 +19,14 @@ function browserName() {
 async function connect() {
   clearTimeout(timer);
   if (socket && socket.readyState <= 1) return;
-  const { port } = await chrome.runtime.sendMessage({ to: "background", kind: "config" });
+  const { port, version } = await chrome.runtime.sendMessage({ to: "background", kind: "config" });
   const ws = new WebSocket(`ws://127.0.0.1:${port}`);
   socket = ws;
   report("connecting");
   ws.onopen = () => {
     retry = 1000;
     report("connected");
-    ws.send(JSON.stringify({ type: "hello", version: chrome.runtime.getManifest().version, browser: browserName() }));
+    ws.send(JSON.stringify({ type: "hello", version, browser: browserName() }));
   };
   ws.onmessage = async (event) => {
     let msg;
