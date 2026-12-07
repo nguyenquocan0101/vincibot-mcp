@@ -18,7 +18,7 @@
 
 An MCP server that lets AI agents program the **VinciBot** robot on [vinci.matatastudio.com](https://vinci.matatastudio.com/). It can read and build block programs, save and open `.sb3` files, connect to the robot and upload programs to it. It speaks plain MCP over stdio, so it works with any MCP client: Claude Code, Claude Desktop, Codex, Cursor, VS Code (GitHub Copilot), Gemini CLI and others.
 
-The server attaches to the browser **you already have open** (Chrome or Edge), works in its Vinci tab (opening one if needed) and drives the site's block editor. It never launches a browser of its own, so it uses the sign-in and devices you already have. It needs no private API and does not touch the robot's firmware.
+By default the server attaches to the browser **you already have open** (Chrome or Edge), works in its Vinci tab (opening one if needed) and drives the site's block editor, so it uses the sign-in and devices you already have. It can also open a browser of its own, or reach older browsers through a small extension (see [Choose how it reaches the editor](#choose-how-it-reaches-the-editor)). It needs no private API and does not touch the robot's firmware.
 
 ## Install
 
@@ -27,15 +27,39 @@ npm install
 npm run build
 ```
 
-## Allow the connection (once per browser)
+## Choose how it reaches the editor
 
-Requires **Chrome 144+** (or a recent Edge).
+Pick one with the `VINCI_BROWSER` environment variable in your agent's MCP config:
+
+| Mode | Best for | Your sign-in | Setup |
+|---|---|---|---|
+| `attach` (default) | Your everyday Chrome or Edge **144+** | yes, your own profile | turn on remote debugging once |
+| `launch` | Trying it out quickly | its own profile (sign in once, it is kept) | none |
+| `extension` | Older Chrome/Edge (109+), or when you cannot turn on remote debugging | yes, your own profile | load the bundled extension once |
+
+### attach: your own browser (Chrome 144+)
 
 1. In your browser open `chrome://inspect/#remote-debugging` (Edge: `edge://inspect/#remote-debugging`).
 2. Turn on **Allow remote debugging for this browser instance**.
 3. The first time the server attaches, the browser asks whether to allow it: click **Allow**.
 
-The server finds the browser through the `DevToolsActivePort` file that the browser writes into its profile folder (Chrome, Chrome Beta/Canary, Edge, Brave, Cốc Cốc, Chromium), then tries port 9222. If nothing is reachable, every tool returns a message that says so and tells you which case it is: no browser open, or a browser open with remote debugging still off.
+The server finds the browser through the `DevToolsActivePort` file that the browser writes into its profile folder (Chrome, Chrome Beta/Canary, Edge, Brave, Cốc Cốc, Chromium), then tries port 9222. If nothing is reachable, every tool returns a message that says so and tells you which case it is: no browser open, or a browser open with remote debugging still off. Stopping the server only detaches: your browser and tabs stay open.
+
+### launch: a browser the server opens itself
+
+Set `VINCI_BROWSER=launch`. On the first tool call the server opens Chrome (or Edge, or Playwright's Chromium) in a window of its own, with a separate profile in `~/.vincibot-mcp/browser-profile`, so nothing needs switching on. Sign in to Vinci there once if you want to save to your account; the profile keeps it. Stopping the server closes that window. Only one server at a time can use the profile (set `VINCI_PROFILE_DIR` for another).
+
+### extension: through the VinciBot MCP Bridge extension
+
+For browsers without the remote-debugging switch. The extension relays the editor tab to the server over `127.0.0.1`; it accepts nothing but this server, works only on vinci.matatastudio.com and passes only the few DevTools commands the server needs.
+
+1. Open `chrome://extensions` (Edge: `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and pick the `extension` folder of this repository.
+2. Set `VINCI_BROWSER=extension` in your agent's MCP config.
+3. On the first tool call the bridge attaches to the editor tab (opening one if needed). The browser then shows "started debugging this browser"; closing that bar disconnects the agent until the next tool call.
+
+The bridge's popup shows whether the server is running and which tab is in use, and lets you change the port (default 47821, `VINCI_EXTENSION_PORT` on the server side).
+
+<p align="center"><img src="docs/assets/extension-popup.png" width="340" alt="The VinciBot MCP Bridge popup"></p>
 
 ## Register with your agent
 
@@ -162,6 +186,10 @@ What the editor looks like after the demo's two calls (`set_project` with a squa
 | `VINCI_CDP_URL` | — | Use this one DevTools endpoint instead of auto-discovery, e.g. `http://127.0.0.1:9222` |
 | `VINCI_BROWSER_DATA_DIRS` | — | Browser profile folders to search for `DevToolsActivePort` (separated by `;` on Windows, `:` elsewhere), for non-standard installs |
 | `VINCI_URL` | `https://vinci.matatastudio.com/` | Editor address |
+| `VINCI_BROWSER` | `attach` | `attach`, `launch` or `extension` (see above) |
+| `VINCI_PROFILE_DIR` | `~/.vincibot-mcp/browser-profile` | Profile folder for launch mode |
+| `VINCI_BROWSER_CHANNEL` | tries `chrome`, `msedge`, `chromium` | Browser to start in launch mode |
+| `VINCI_EXTENSION_PORT` | `47821` | Loopback port the extension connects to |
 
 ## Status
 

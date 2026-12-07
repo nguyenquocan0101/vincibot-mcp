@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>VinciBot MCP Bridge</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="bar">
+    <img src="icons/logo.svg" alt="" class="logo">
+    <div class="brand">
+      <strong>VinciBot MCP</strong>
+      <span>Bridge for AI agents</span>
+    </div>
+    <span class="chip" title="Not made by or affiliated with Matatalab">Unofficial</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="row">
+        <span class="dot" id="server-dot"></span>
+        <div class="grow">
+          <div class="label">MCP server</div>
+          <div class="value" id="server-text">Checking…</div>
+        </div>
+        <button class="pill ghost" id="reconnect" title="Connect to the server again">Reconnect</button>
+      </div>
+      <div class="row">
+        <span class="dot" id="tab-dot"></span>
+        <div class="grow">
+          <div class="label">Editor tab</div>
+          <div class="value" id="tab-text">Not in use</div>
+        </div>
+      </div>
+    </section>
+
+    <button class="pill primary" id="open">Open the VinciBot editor</button>
+
+    <section class="card help" id="help">
+      <div class="label">How it works</div>
+      <ol>
+        <li>Run vincibot-mcp with <code>VINCI_BROWSER=extension</code> in your agent (Claude Code, Codex…).</li>
+        <li>When the agent uses a tool, the bridge attaches to the editor tab. Chrome then shows "started debugging this browser"; closing that bar disconnects the agent.</li>
+      </ol>
+    </section>
+
+    <details class="card settings">
+      <summary>Settings</summary>
+      <label>Server port
+        <input id="port" type="number" min="1024" max="65535">
+      </label>
+      <button class="pill" id="save">Save</button>
+    </details>
+  </main>
+
+  <footer>
+    <span id="version"></span>
+    <a href="https://github.com/nguyenquocan0101/vincibot-mcp" target="_blank" rel="noopener">GitHub</a>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

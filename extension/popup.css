@@ -1,0 +1,90 @@
+/* Look and feel after the VinciBot block editor: orange top bar, warm page, white rounded cards,
+   chunky pill buttons. Colours approximate the editor; no MatataStudio artwork is used. */
+:root {
+  --orange: #f39c45;
+  --orange-dark: #e07f22;
+  --page: #fdf1e6;
+  --card: #ffffff;
+  --ink: #3b3b3b;
+  --muted: #8a8a8a;
+  --line: #f1dfcd;
+  --green: #8cc63f;
+  --red: #f26b3a;
+  --grey: #c9c9c9;
+  --blue: #4c97ff;
+}
+* { box-sizing: border-box; }
+body {
+  width: 340px;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.45 "Nunito", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--orange);
+  color: #fff;
+}
+.logo { width: 36px; height: 36px; border-radius: 10px; }
+.brand { display: flex; flex-direction: column; line-height: 1.2; flex: 1; }
+.brand strong { font-size: 16px; letter-spacing: .2px; }
+.brand span { font-size: 12px; opacity: .9; }
+.chip {
+  border: 1.5px solid rgba(255, 255, 255, .8);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+main { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 0 var(--line), 0 2px 6px rgba(160, 100, 40, .08);
+}
+.row { display: flex; align-items: center; gap: 10px; }
+.row + .row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.grow { flex: 1; min-width: 0; }
+.label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+.value { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--grey); flex: none; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .12); }
+.dot.on { background: var(--green); }
+.dot.wait { background: var(--orange); }
+.dot.off { background: var(--red); }
+.pill {
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  background: var(--blue);
+  color: #fff;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .15);
+}
+.pill:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .15); }
+.pill.primary { background: var(--orange); width: 100%; padding: 11px 16px; font-size: 15px; }
+.pill.primary:hover { background: var(--orange-dark); }
+.pill.ghost { background: #fff3e7; color: var(--orange-dark); box-shadow: inset 0 0 0 1.5px var(--orange); padding: 6px 12px; font-size: 12px; }
+.help ol { margin: 6px 0 0; padding-left: 18px; color: #555; font-size: 12.5px; }
+.help li + li { margin-top: 4px; }
+code { background: #fff3e7; color: var(--orange-dark); border-radius: 6px; padding: 0 4px; font-size: 12px; }
+.settings summary { cursor: pointer; font-weight: 800; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+.settings label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; font-weight: 700; }
+.settings input {
+  width: 110px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font: inherit;
+  text-align: center;
+  outline: none;
+}
+.settings input:focus { border-color: var(--orange); }
+footer { display: flex; justify-content: space-between; padding: 0 16px 12px; font-size: 12px; color: var(--muted); }
+footer a { color: var(--orange-dark); font-weight: 700; text-decoration: none; }
