@@ -8,9 +8,7 @@
   Let Claude write, check, save and upload <b>VinciBot</b> block programs, right in the browser you already have open.
 </p>
 
-<p align="center">
-  <a href="https://m8ven.ai/mcp/nguyenquocan0101/vincibot-mcp?s=readme"><img src="https://m8ven.ai/badge/mcp/nguyenquocan0101/vincibot-mcp" alt="M8ven Score"></a>
-</p>
+[![M8ven Score](https://m8ven.ai/badge/mcp/nguyenquocan0101-vincibot-mcp-ujw4wu?v=290a3217cf6386e285d1d83a2b3fbd5e)](https://m8ven.ai/mcp/nguyenquocan0101-vincibot-mcp-ujw4wu?s=readme)
 
 <p align="center">
   <img src="docs/assets/demo.gif" width="880" alt="Demo: Claude builds a VinciBot program through MCP tool calls">
