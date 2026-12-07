@@ -14,13 +14,22 @@
   --blue: #4c97ff;
 }
 * { box-sizing: border-box; }
+/* Chrome draws the popup window square and opaque. The page is a rounded panel inset from it,
+   and the strip around the panel takes the colour of Chrome's own popup frame, so the square
+   corners do not show. */
+html { background: #ffffff; padding: 6px; width: max-content; }
+@media (prefers-color-scheme: dark) {
+  html { background: #202124; }
+}
 body {
   /* Chrome sizes the popup to its content and starts from a tiny viewport, so the width must be
      fixed (never relative to the viewport, which would shrink the popup to that first size). */
   width: 360px;
   min-width: 360px;
   margin: 0;
-  padding: 10px;
+  padding: 8px;
+  border-radius: 20px;
+  overflow: hidden;
   background: var(--page);
   color: var(--ink);
   font: 14px/1.45 "Nunito", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -47,7 +56,7 @@ body {
   font-weight: 700;
   flex: none;
 }
-main { padding-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+main { padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
 .card {
   background: var(--card);
   border-radius: 16px;
