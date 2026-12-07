@@ -37,7 +37,7 @@ type ToolResult = { content: Array<{ type: "text"; text: string } | { type: "ima
 
 const json = (value: unknown): ToolResult => ({ content: [{ type: "text", text: JSON.stringify(value, null, 2) }] });
 
-/** Run a tool body and turn errors into tool errors Claude can act on. */
+/** Run a tool body and turn errors into tool errors the agent can act on. */
 async function run(fn: () => Promise<ToolResult>): Promise<ToolResult> {
   try {
     return await fn();

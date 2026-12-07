@@ -1,7 +1,7 @@
 {
   "name": "vincibot-mcp",
   "version": "0.2.0",
-  "description": "MCP server that lets Claude write, save and upload VinciBot block programs on vinci.matatastudio.com",
+  "description": "MCP server that lets Claude, Codex and other AI agents write, save and upload VinciBot block programs on vinci.matatastudio.com",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
