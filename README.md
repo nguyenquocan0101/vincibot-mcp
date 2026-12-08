@@ -22,6 +22,8 @@ By default the server attaches to the browser **you already have open** (Chrome 
 
 ## Install
 
+Needs Node.js 20 or newer (Playwright does not run on 18).
+
 ```powershell
 npm install
 npm run build
