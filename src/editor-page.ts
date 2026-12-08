@@ -1,4 +1,4 @@
-import type { CDPSession, Page } from "playwright";
+import type { CDPSession, Page } from "playwright-core";
 
 /** A DevTools protocol channel to the editor tab (used for the DeviceAccess domain). */
 export interface CdpChannel {

@@ -1,4 +1,4 @@
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import os from "node:os";
 import path from "node:path";
 import { candidateEndpoints, runningBrowsers, type Endpoint } from "./browser-discovery.js";
@@ -163,7 +163,7 @@ export class VinciSession {
         failures.push(`${channel}: ${message.split("\n")[0]}`);
       }
     }
-    throw new Error(`Could not launch a browser (${failures.join("; ")}). Install Google Chrome or Microsoft Edge, or run "npx playwright install chromium".`);
+    throw new Error(`Could not launch a browser (${failures.join("; ")}). Install Google Chrome or Microsoft Edge, or run "npx playwright-core install chromium".`);
   }
 
   private async startExtension(): Promise<EditorPage> {

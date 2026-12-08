@@ -49,7 +49,7 @@ The server finds the browser through the `DevToolsActivePort` file that the brow
 
 ### launch: a browser the server opens itself
 
-Set `VINCI_BROWSER=launch`. On the first tool call the server opens Chrome (or Edge, or Playwright's Chromium) in a window of its own, with a separate profile in `~/.vincibot-mcp/browser-profile`, so nothing needs switching on. Sign in to Vinci there once if you want to save to your account; the profile keeps it. Stopping the server closes that window. Only one server at a time can use the profile (set `VINCI_PROFILE_DIR` for another).
+Set `VINCI_BROWSER=launch`. On the first tool call the server opens Chrome (or Edge, or Playwright's Chromium if you installed it with `npx playwright-core install chromium`) in a window of its own, with a separate profile in `~/.vincibot-mcp/browser-profile`, so nothing needs switching on. Sign in to Vinci there once if you want to save to your account; the profile keeps it. Stopping the server closes that window. Only one server at a time can use the profile (set `VINCI_PROFILE_DIR` for another).
 
 ### extension: through the VinciBot MCP Bridge extension
 
